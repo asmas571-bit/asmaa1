@@ -158,24 +158,6 @@
       border: 1px solid #334155 !important;
     }
 
-    /* Card Flip Animation for Matching Game */
-    .flip-card {
-      perspective: 1000px;
-    }
-    .flip-card-inner {
-      transition: transform 0.5s;
-      transform-style: preserve-3d;
-    }
-    .flip-card.flipped .flip-card-inner {
-      transform: rotateY(180deg);
-    }
-    .flip-card-front, .flip-card-back {
-      backface-visibility: hidden;
-    }
-    .flip-card-back {
-      transform: rotateY(180deg);
-    }
-
     @keyframes popIn {
       0% { transform: scale(0.92); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -211,12 +193,12 @@
         <!-- Free Quota / Pro Subscription Badge & Upgrade Button -->
         <div id="subscriptionStatusBox" class="flex items-center gap-2 bg-black/25 border border-white/15 px-3 py-1.5 rounded-xl">
           <div class="text-right">
-            <span id="planStatusLabel" class="block text-[10px] text-teal-200 font-bold">الباقة المجانية</span>
-            <span id="remainingLessonsText" class="block text-xs font-extrabold text-amber-300">متبقي 25 / 25 درس</span>
+            <span id="planStatusLabel" class="block text-[10px] text-teal-200 font-bold">الباقة المجانية التجريبية</span>
+            <span id="remainingLessonsText" class="block text-xs font-extrabold text-amber-300">درس واحد مجاني متاح</span>
           </div>
           <button onclick="openSubscriptionModal()" id="upgradeHeaderBtn" class="px-3 py-1.5 rounded-lg bg-gradient-to-l from-amber-400 to-amber-300 hover:from-amber-300 hover:to-amber-200 text-slate-950 text-xs font-black shadow-sm transition flex items-center gap-1 cursor-pointer">
             <i class="fa-solid fa-crown text-oman-crimson"></i>
-            <span>اشترك (2.5 ر.ع)</span>
+            <span>اشترك الآن</span>
           </button>
         </div>
 
@@ -394,13 +376,13 @@
             <!-- Teacher Extra Notes -->
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">توجيهات إضافية للمعلم (اختياري)</label>
-              <input type="text" id="customNotesInput" placeholder="مثال: ربط الدرس بالبيئة العمانية، التركيز على التعلم التعاوني..." class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3 py-2 text-xs focus:bg-white focus:border-oman-teal outline-none transition" />
+              <input type="text" id="customNotesInput" placeholder="مثال: ربط الدرس بالبيئة العمانية، التركيز على التعلم التعاوني..." class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3 py-2 text-xs focus:white focus:border-oman-teal outline-none transition" />
             </div>
 
-            <!-- Optional Gemini API Key Setting (Collapsible) -->
-            <details class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+            <!-- Optional Gemini API Key Setting (Owner Only - Hidden from Subscribers) -->
+            <details id="ownerApiKeyBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
               <summary class="font-bold text-slate-600 cursor-pointer select-none flex items-center justify-between">
-                <span><i class="fa-solid fa-key text-amber-500 ml-1"></i> إعداد مفتاح Gemini AI (اختياري للربط السحابي)</span>
+                <span><i class="fa-solid fa-key text-amber-500 ml-1"></i> إعداد مفتاح Gemini AI (خاص بالمالك)</span>
                 <span class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">يعمل تلقائياً بدونه</span>
               </summary>
               <div class="mt-2 space-y-1.5">
@@ -479,11 +461,14 @@
               <span id="sourceBadge" class="hidden px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">
                 <i class="fa-solid fa-book-bookmark ml-1"></i> مستند إلى الكتاب المدرسي
               </span>
+              <span id="editingSavedBadge" class="hidden px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">
+                <i class="fa-solid fa-pen-to-square ml-1"></i> وضع تعديل تحضير محفوظ
+              </span>
             </div>
             <div class="flex items-center gap-2 no-print">
-              <button onclick="saveCurrentPlanToHistory()" class="px-3 py-1.5 rounded-lg bg-oman-tealLight hover:bg-teal-100 text-oman-tealDark text-xs font-bold border border-teal-700/20 transition flex items-center gap-1.5 cursor-pointer">
+              <button onclick="saveCurrentPlanToHistory(false)" id="savePackageBtn" class="px-3 py-1.5 rounded-lg bg-oman-tealLight hover:bg-teal-100 text-oman-tealDark text-xs font-bold border border-teal-700/20 transition flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-floppy-disk"></i>
-                <span>حفظ الحزمة</span>
+                <span id="savePackageBtnLabel">حفظ الحزمة</span>
               </button>
               <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-print"></i>
@@ -581,7 +566,7 @@
             </div>
           </div>
 
-          <!-- Level 1: Support / Foundational (الطالب دون المتوسط / الضعيف) -->
+          <!-- Level 1: Support / Foundational -->
           <div class="bg-white rounded-2xl shadow-sm border-2 border-emerald-200 overflow-hidden">
             <div class="bg-emerald-50 px-5 py-3.5 border-b border-emerald-200 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -603,7 +588,7 @@
             </div>
           </div>
 
-          <!-- Level 2: Mastery / Standard (الطالب المتوسط) -->
+          <!-- Level 2: Mastery / Standard -->
           <div class="bg-white rounded-2xl shadow-sm border-2 border-sky-200 overflow-hidden">
             <div class="bg-sky-50 px-5 py-3.5 border-b border-sky-200 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -625,7 +610,7 @@
             </div>
           </div>
 
-          <!-- Level 3: Enrichment / High Achievers (ذو القدرات العليا) -->
+          <!-- Level 3: Enrichment / High Achievers -->
           <div class="bg-white rounded-2xl shadow-sm border-2 border-amber-300 overflow-hidden">
             <div class="bg-amber-50 px-5 py-3.5 border-b border-amber-200 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -873,13 +858,170 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-        <span class="font-bold text-white">مُعين المعلم العُماني — متوافق مع منصة نور التعليمية (سلطنة عُمان)</span>
+        <span id="footerPlatformTitle" class="font-bold text-white">مُعين المعلم العُماني — متوافق مع منصة نور التعليمية (سلطنة عُمان)</span>
       </div>
-      <div class="text-amber-300 font-extrabold text-xs sm:text-sm tracking-wide">
-        جميع حقوق النشر والتوزيع محفوظة لدى أسماء المزروعي &copy; 2026
+      <div class="flex items-center gap-3">
+        <span id="footerCopyrightText" ondblclick="promptOwnerAccess()" title="جميع حقوق النشر محفوظة" class="text-amber-300 font-extrabold text-xs sm:text-sm tracking-wide select-none">
+          جميع حقوق النشر والتوزيع محفوظة لدى أسماء المزروعي &copy; 2026
+        </span>
+        <!-- Subtle Owner Lock Trigger -->
+        <button type="button" onclick="promptOwnerAccess()" id="ownerGateTriggerBtn" title="بوابة المالك" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-amber-300 flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-shield-halved text-xs"></i>
+        </button>
       </div>
     </div>
   </footer>
+
+  <!-- ======================================================================= -->
+  <!-- OWNER FLOATING CONTROL BAR & SECURITY / PREVIEW INSPECTOR DRAWER        -->
+  <!-- ======================================================================= -->
+  <div id="ownerFloatingToolbar" class="hidden fixed bottom-4 right-4 z-50 bg-slate-950/95 text-white border-2 border-amber-400 rounded-2xl shadow-2xl p-3 flex flex-wrap items-center gap-2.5 backdrop-blur-md no-print">
+    <div class="flex items-center gap-2 pl-2 border-l border-white/15">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="text-xs font-black text-amber-300">وضع المالك: أسماء المزروعي</span>
+    </div>
+
+    <button type="button" onclick="toggleSubscriberPreviewMode()" id="btnTogglePreviewMode" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+      <i class="fa-solid fa-eye"></i>
+      <span>معاينة كيف يرى المشترك الموقع</span>
+    </button>
+
+    <button type="button" onclick="openOwnerStudioModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+      <i class="fa-solid fa-sliders"></i>
+      <span>محرر الموقع وفحص الثغرات</span>
+    </button>
+
+    <button type="button" onclick="exitOwnerMode()" class="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer" title="قفل وضع المالك والعودة لوضع المشترك">
+      <i class="fa-solid fa-lock"></i>
+    </button>
+  </div>
+
+  <!-- Subscriber Preview Top Banner (Shown only when Owner activates Subscriber Preview) -->
+  <div id="subscriberPreviewBanner" class="hidden bg-amber-400 text-slate-950 px-4 py-2 text-xs font-extrabold text-center sticky top-0 z-50 shadow-md no-print flex flex-wrap items-center justify-center gap-3">
+    <span><i class="fa-solid fa-user-shield ml-1"></i> أنت الآن في وضع «معاينة المشترك» — هكذا يرى المستفيد الموقع بصلاحيات محدودة وحماية كاملة للأكواد.</span>
+    <button type="button" onclick="toggleSubscriberPreviewMode()" class="px-3 py-1 rounded-lg bg-slate-950 text-amber-300 text-[11px] font-black cursor-pointer">
+      العودة إلى وضع محرر المالك
+    </button>
+  </div>
+
+  <!-- MODAL: OWNER LOGIN GATE -->
+  <div id="ownerLoginModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-pop-in">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black">
+            <i class="fa-solid fa-user-lock"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-sm">بوابة التحقق الخاصة بالمالكة</h3>
+            <p class="text-[11px] text-slate-300">أدخلي رمز الدخول السري لفتح وضع المحرر وفاحص الثغرات</p>
+          </div>
+        </div>
+        <button onclick="closeModal('ownerLoginModal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">رمز المرور السري للمالك (PIN / Password)</label>
+          <input type="password" id="ownerPasscodeInput" onkeydown="if(event.key==='Enter') verifyOwnerLogin()" placeholder="أدخلي رمز المالك..." dir="ltr" class="w-full rounded-xl border-2 border-slate-300 focus:border-oman-teal px-3.5 py-2.5 text-center text-base font-mono font-black tracking-widest outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1.5">الرمز الافتراضي للمالكة: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono font-bold text-oman-teal">asmaa2026</code> (يمكنك تغييره من داخل لوحة المالك).</p>
+        </div>
+        <button type="button" onclick="verifyOwnerLogin()" class="w-full py-3 rounded-xl bg-oman-teal hover:bg-oman-tealDark text-white font-extrabold text-sm shadow transition cursor-pointer">
+          دخول وضع محرر المالك
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: OWNER EDITOR & VULNERABILITY AUDIT STUDIO -->
+  <div id="ownerStudioModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-pop-in">
+      <div class="bg-gradient-to-l from-slate-950 via-slate-900 to-oman-tealDark text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-lg font-black">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base">لوحة محرر المالك وفحص الثغرات الأمنية</h3>
+            <p class="text-xs text-slate-300">تحرير إعدادات المنصة • معاينة صلاحيات المشترك • تقرير الأمان والثغرات</p>
+          </div>
+        </div>
+        <button onclick="closeModal('ownerStudioModal')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-6 text-xs sm:text-sm">
+
+        <!-- Section 1: Vulnerability & Security Audit Report -->
+        <div class="border-2 border-rose-200 bg-rose-50/40 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-rose-950 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-bug-slash text-rose-600"></i>
+              <span>تقرير فحص الثغرات والأمان للمنصة (مخصص للمالك فقط)</span>
+            </h4>
+            <button type="button" onclick="runOwnerSecurityAudit()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">
+              <i class="fa-solid fa-rotate ml-1"></i> إعادة فحص الثغرات
+            </button>
+          </div>
+          <div id="securityAuditList" class="space-y-2.5">
+            <!-- Populated dynamically by runOwnerSecurityAudit() -->
+          </div>
+        </div>
+
+        <!-- Section 2: Live Site Content & Package Editor -->
+        <div class="border border-slate-200 rounded-2xl p-4 space-y-3.5 bg-slate-50/70">
+          <h4 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-pen-ruler text-oman-teal"></i>
+            <span>محرر محتوى المنصة والباقات (تعديل مباشر)</span>
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">اسم المنصة الرئيسي</label>
+              <input type="text" id="ownerEditBrandTitle" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-oman-teal" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رقم هاتف استلام الإيداعات</label>
+              <input type="text" id="ownerEditMerchantPhone" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono font-bold outline-none focus:border-oman-teal" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">سعر الباقة الفصلية (25 درس)</label>
+              <input type="text" id="ownerEditSemesterPrice" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono font-bold outline-none focus:border-oman-teal" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">سعر الباقة السنوية (50+5 درس)</label>
+              <input type="text" id="ownerEditAnnualPrice" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono font-bold outline-none focus:border-oman-teal" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">نص حقوق النشر والتوزيع</label>
+              <input type="text" id="ownerEditCopyright" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-oman-teal" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">تغيير رمز الدخول السري للمالك</label>
+              <input type="text" id="ownerEditNewPasscode" dir="ltr" placeholder="اتركه كما هو أو اكتب رمزاً جديداً..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono font-bold outline-none focus:border-oman-teal" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button type="button" onclick="saveOwnerSiteEdits()" class="px-4 py-2.5 rounded-xl bg-oman-teal hover:bg-oman-tealDark text-white text-xs font-extrabold shadow transition cursor-pointer">
+              <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ وتطبيق التعديلات على الموقع
+            </button>
+
+            <!-- Quick Package Simulation for Owner Testing -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500">محاكاة حالة المشترك:</span>
+              <button type="button" onclick="simulatePlanForOwner('free')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold cursor-pointer">مجانية (1)</button>
+              <button type="button" onclick="simulatePlanForOwner('semester')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-bold cursor-pointer">فصلية (25/25)</button>
+              <button type="button" onclick="simulatePlanForOwner('annual')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold cursor-pointer">سنوية (55/55)</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
 
   <!-- Print Only Footer -->
   <div class="hidden print-footer">
@@ -887,7 +1029,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL: OMAN ELECTRONIC PAYMENT & SUBSCRIPTION GATEWAY (2.5 OMR)          -->
+  <!-- MODAL: OMAN ELECTRONIC PAYMENT & SUBSCRIPTION GATEWAY                   -->
   <!-- ======================================================================= -->
   <div id="subscriptionPaymentModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-pop-in">
@@ -899,8 +1041,8 @@
             <i class="fa-solid fa-crown"></i>
           </div>
           <div>
-            <h3 class="font-extrabold text-base sm:text-lg">بوابة الاشتراك الإلكتروني — باقة المعلم المحترف</h3>
-            <p class="text-xs text-teal-100">توليد دروس وأنشطة وعروض وألعاب بلا حدود • 2.500 ريال عُماني فقط</p>
+            <h3 class="font-extrabold text-base sm:text-lg">بوابة الاشتراك الإلكتروني — باقات المعلم العُماني</h3>
+            <p class="text-xs text-teal-100">اختر الباقة الفصلية (2.5 ر.ع) أو السنوية (5 ر.ع) وفعل حسابك فوراً</p>
           </div>
         </div>
         <button onclick="closeModal('subscriptionPaymentModal')" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
@@ -911,9 +1053,9 @@
       <!-- Stepper Progress Bar -->
       <div class="bg-slate-50 px-6 py-3 border-b border-slate-200">
         <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-extrabold">
-          <div id="payStepBadge1" class="py-1.5 px-2 rounded-lg bg-oman-teal text-white transition">1. البيانات</div>
+          <div id="payStepBadge1" class="py-1.5 px-2 rounded-lg bg-oman-teal text-white transition">1. الباقة والبيانات</div>
           <div id="payStepBadge2" class="py-1.5 px-2 rounded-lg bg-slate-200 text-slate-500 transition">2. تحقق واتساب</div>
-          <div id="payStepBadge3" class="py-1.5 px-2 rounded-lg bg-slate-200 text-slate-500 transition">3. الدفع (2.5 ر.ع)</div>
+          <div id="payStepBadge3" class="py-1.5 px-2 rounded-lg bg-slate-200 text-slate-500 transition">3. الدفع</div>
           <div id="payStepBadge4" class="py-1.5 px-2 rounded-lg bg-slate-200 text-slate-500 transition">4. التفعيل</div>
         </div>
       </div>
@@ -921,17 +1063,10 @@
       <!-- Modal Body (4 Interactive Steps) -->
       <div class="p-6 overflow-y-auto flex-1 space-y-5">
 
-        <!-- STEP 1: Subscriber Details -->
+        <!-- STEP 1: Package & Subscriber Details -->
         <div id="payStep1" class="space-y-4">
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between">
-            <div>
-              <span class="text-xs font-bold text-amber-900 block">اشتراك العضوية الدائمة غير المحدودة</span>
-              <span class="text-[11px] text-amber-700">توليد عدد لا نهائي من الدروس والأنشطة والعروض والألعاب</span>
-            </div>
-            <div class="text-left">
-              <span class="text-xl font-black text-oman-crimson">2.500</span>
-              <span class="text-xs font-extrabold text-slate-700 block">ريال عُماني</span>
-            </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+            <!-- Replaced dynamically by renderPackageSelectorInModal() -->
           </div>
 
           <div class="space-y-3.5">
@@ -993,7 +1128,6 @@
             <p class="text-xs text-emerald-800 leading-relaxed">
               تم إرسال رمز التحقق المكون من 4 أرقام إلى واتساب هاتفك.
             </p>
-            <!-- Simulated WhatsApp Incoming Notification Card for Immediate Testing & Direct WhatsApp Link -->
             <div class="bg-white border border-emerald-300 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
               <div>
                 <span class="text-[10px] text-slate-400 block">إشعار واتساب الوارد (رمز التحقق الخاص بك):</span>
@@ -1030,12 +1164,11 @@
           </div>
         </div>
 
-        <!-- STEP 3: Payment Method Selection (Visa Card OR Mobile Transfer to 92977432) -->
+        <!-- STEP 3: Payment Method Selection -->
         <div id="payStep3" class="hidden space-y-4">
-          <!-- Invoice Summary -->
           <div class="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between">
             <div>
-              <span class="text-[11px] text-slate-400 block">المبلغ المستقطع للاشتراك غير المحدود</span>
+              <span class="text-[11px] text-slate-400 block">المبلغ المستقطع للاشتراك</span>
               <strong class="text-lg font-black text-amber-300">2.500 ريال عُماني فقط</strong>
             </div>
             <div class="text-left text-[11px] text-slate-300">
@@ -1044,7 +1177,6 @@
             </div>
           </div>
 
-          <!-- Method Selector Tabs -->
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" onclick="selectPaymentMethod('visa')" id="btnPayMethodVisa" class="p-3 rounded-2xl border-2 border-oman-teal bg-oman-tealLight/60 text-right transition flex items-center gap-2.5 cursor-pointer">
               <div class="w-9 h-9 rounded-xl bg-oman-teal text-white flex items-center justify-center shrink-0">
@@ -1087,17 +1219,13 @@
                 <input type="password" id="visaCvv" maxlength="4" placeholder="***" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold outline-none focus:border-oman-teal" />
               </div>
             </div>
-            <p class="text-[11px] text-slate-500 flex items-center gap-1">
-              <i class="fa-solid fa-shield-halved text-emerald-600"></i>
-              <span>يتم استقطاع <strong>2.500 ر.ع</strong> وإيداعها تلقائياً في حساب الرقم المفعل <strong>92977432</strong>.</span>
-            </p>
           </div>
 
-          <!-- Option B: Mobile Number Transfer (Oman Mobile Payment to 92977432) -->
+          <!-- Option B: Mobile Number Transfer -->
           <div id="paymentFormMobile" class="hidden space-y-3 border-2 border-emerald-200 rounded-2xl p-4 bg-emerald-50/50">
             <div class="bg-white rounded-xl p-3.5 border border-emerald-200 flex items-center justify-between">
               <div>
-                <span class="text-[11px] text-slate-500 block">رقم الموبايل المفعل لاستلام المبلغ (2.500 ر.ع):</span>
+                <span class="text-[11px] text-slate-500 block">رقم الموبايل المفعل لاستلام المبلغ:</span>
                 <strong class="text-xl font-mono font-black text-emerald-700 tracking-wider">92977432</strong>
                 <span class="block text-[11px] font-bold text-slate-700 mt-0.5">اسم المستلم: أسماء المزروعي</span>
               </div>
@@ -1115,18 +1243,18 @@
 
           <button type="button" onclick="processSubscriptionPayment()" id="confirmPayBtn" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-oman-crimson to-[#b8203b] hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
             <i class="fa-solid fa-lock"></i>
-            <span>تأكيد استقطاع 2.500 ر.ع وتفعيل الاشتراك غير المحدود</span>
+            <span>تأكيد استقطاع المبلغ وتفعيل الاشتراك</span>
           </button>
         </div>
 
-        <!-- STEP 4: Payment Receipt & Unlimited Activation -->
+        <!-- STEP 4: Payment Receipt & Activation -->
         <div id="payStep4" class="hidden text-center space-y-4 py-2">
           <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-inner">
             <i class="fa-solid fa-circle-check"></i>
           </div>
           <div>
             <h4 class="text-lg font-black text-slate-800">تم استقطاع المبلغ وتفعيل اشتراكك بنجاح!</h4>
-            <p class="text-xs text-slate-500 mt-1">تم إيداع <strong>2.500 ريال عُماني</strong> في الرقم المفعل <strong>92977432</strong> (أسماء المزروعي).</p>
+            <p class="text-xs text-slate-500 mt-1">تم إيداع المبلغ في الرقم المفعل <strong>92977432</strong> (أسماء المزروعي).</p>
           </div>
 
           <div id="paymentReceiptBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-right text-xs space-y-2">
@@ -1134,7 +1262,7 @@
           </div>
 
           <button type="button" onclick="closeModal('subscriptionPaymentModal')" class="w-full py-3 rounded-xl bg-oman-teal hover:bg-oman-tealDark text-white font-extrabold text-sm shadow transition cursor-pointer">
-            العودة للمنصة وتوليد الدروس بلا حدود ∞
+            العودة للمنصة والبدء في توليد الدروس
           </button>
         </div>
 
@@ -1161,7 +1289,6 @@
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700">
-        <!-- Browser & Device Compatibility Badges -->
         <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-2.5 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700">
           <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 flex items-center gap-1"><i class="fa-brands fa-safari text-sky-600"></i> Safari (آيفون/آيباد/ماك)</span>
           <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 flex items-center gap-1"><i class="fa-brands fa-chrome text-emerald-600"></i> Google Chrome</span>
@@ -1169,7 +1296,6 @@
           <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 flex items-center gap-1"><i class="fa-brands fa-android text-green-600"></i> Android</span>
         </div>
 
-        <!-- Mobile & iPad Sequential One-Tap Copy Assistant (Works 100% on iOS/iPadOS/Android) -->
         <div class="border-2 border-oman-teal/30 rounded-2xl p-4 space-y-3 bg-oman-tealLight/35">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1184,19 +1310,16 @@
               <span>نسخ التحضير كاملاً</span>
             </button>
           </div>
-          <div id="mobileSequentialCopyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <!-- Populated dynamically with all 9 fields for instant 1-tap sequential copy -->
-          </div>
+          <div id="mobileSequentialCopyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Method 1: Bookmarklet Drag Button (Chrome, Edge, Safari Desktop & iPad) -->
         <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/70">
           <div class="flex flex-wrap items-center justify-between gap-1">
             <span class="font-extrabold text-slate-800">للحاسوب والآيباد: زر المفضلة الذكي (Chrome / Edge / Safari)</span>
             <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">توزيع تلقائي دفعة واحدة</span>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            اسحب الزر الأخضر التالي إلى <strong>شريط المفضلة (Bookmarks / Favorites)</strong> في متصفح Chrome أو Edge أو Safari (أو انسخ الرابط وأضفه كمفضلة على الآيباد)، وعند فتح صفحة التحضير في منصة نور اضغط عليه ليملأ جميع الحقول والمحررات تلقائياً:
+            اسحب الزر الأخضر التالي إلى <strong>شريط المفضلة (Bookmarks / Favorites)</strong> في متصفح Chrome أو Edge أو Safari، وعند فتح صفحة التحضير في منصة نور اضغط عليه ليملأ جميع الحقول والمحررات تلقائياً:
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2 py-1.5">
             <a id="noorBookmarkletLink" href="#" onclick="event.preventDefault(); showToast('اسحب هذا الزر إلى شريط المفضلة في متصفحك (Chrome/Edge/Safari) أو اضغط زر نسخ رابط المفضلة بجانبه.', 'info');" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-md border-2 border-dashed border-emerald-200 flex items-center gap-2 cursor-grab">
@@ -1210,7 +1333,6 @@
           </div>
         </div>
 
-        <!-- Method 2: One-Click Copy Smart Script (Desktop Chrome, Edge, Safari) -->
         <div class="border border-slate-200 rounded-xl p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-extrabold text-slate-800">سكريبت الحقن المباشر (Chrome / Edge / Safari)</span>
@@ -1221,8 +1343,8 @@
           </div>
           <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1">
             <li>اضغط على زر <strong>«نسخ كود اللصق الذكي»</strong> أعلاه.</li>
-            <li>افتح صفحة التحضير في <strong>منصة نور</strong> على متصفح Chrome أو Edge أو Safari، وافتح أدوات المطور (<kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">F12</kbd> أو <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">Cmd+Option+C</kbd> في سفاري) واختر <strong>Console</strong>.</li>
-            <li>ألصق الكود واضغط <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">Enter</kbd> ليتوزع التحضير في جميع الحقول والمحررات فوراً!</li>
+            <li>افتح صفحة التحضير في <strong>منصة نور</strong>، وافتح أدوات المطور (<kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">F12</kbd>) واختر <strong>Console</strong> (اكتب <code class="bg-slate-100 px-1 rounded">allow pasting</code> إذا طُلب منك أول مرة).</li>
+            <li>ألصق الكود واضغط <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">Enter</kbd> ليتوزع التحضير في جميع الحقول فوراً!</li>
           </ol>
           <textarea id="noorInjectorScriptPreview" readonly rows="3" class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-400 font-mono text-[11px] p-3 outline-none" dir="ltr"></textarea>
         </div>
@@ -1265,7 +1387,10 @@
       <div class="bg-slate-800 text-white px-5 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <i class="fa-solid fa-clock-rotate-left text-amber-300"></i>
-          <h3 class="font-bold text-sm sm:text-base">سجل الحزم التعليمية المحفوظة</h3>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base">سجل الحزم التعليمية المحفوظة</h3>
+            <p class="text-[11px] text-slate-300">اضغط على «فتح للتعديل» لاسترجاع التحضير والأنشطة والعرض والألعاب والتعديل عليها</p>
+          </div>
         </div>
         <button onclick="closeModal('historyModal')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
@@ -1281,14 +1406,12 @@
 
   <!-- Modal: Fullscreen Interactive Presentation Player -->
   <div id="fullscreenPresentationModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex-col justify-between p-4 sm:p-6 text-white">
-    <!-- Top Bar -->
     <div class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/15">
       <div class="flex items-center gap-3">
         <span id="fsSlideCounter" class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs sm:text-sm font-black">1 / 1</span>
         <h3 id="fsLessonTitle" class="text-sm sm:text-lg font-extrabold text-white truncate max-w-xs sm:max-w-md">العرض التقديمي للدرس</h3>
       </div>
 
-      <!-- Fullscreen Timer & Score -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
           <i class="fa-solid fa-stopwatch text-amber-300"></i>
@@ -1310,10 +1433,8 @@
       </div>
     </div>
 
-    <!-- Center Slide Stage -->
     <div id="fsSlideContentArea" class="flex-1 flex items-center justify-center py-4 overflow-y-auto"></div>
 
-    <!-- Bottom Controls -->
     <div class="max-w-4xl w-full mx-auto flex items-center justify-between pt-3 border-t border-white/15">
       <button onclick="prevSlide()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer">
         <i class="fa-solid fa-chevron-right"></i>
@@ -1328,6 +1449,150 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 1. GLOBAL CONFIGURATION, NOOR FIELDS & APPLICATION STATE
+    // =========================================================================
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const apiKey = "";
+    const CUSTOM_API_KEY_STORAGE = 'oman_noor_custom_gemini_key_v1';
+    const SUBSCRIPTION_STORAGE_KEY = 'oman_noor_subscription_v2';
+    const FREE_TRIAL_LIMIT = 1;
+    let MERCHANT_PHONE = '92977432';
+
+    const PACKAGES_CONFIG = {
+      free: { id: 'free', name: 'الباقة المجانية التجريبية', price: '0.000', lessons: 1, desc: 'درس واحد مجاني متكامل' },
+      semester: { id: 'semester', name: 'الباقة الفصلية', price: '2.500', lessons: 25, desc: '25 درساً متكاملاً فقط' },
+      annual: { id: 'annual', name: 'الباقة السنوية', price: '5.000', lessons: 55, desc: '50 درساً + 5 دروس مجانية' }
+    };
+
+    const NOOR_FIELDS = [
+      {
+        id: 'objectives',
+        number: 1,
+        title: 'الأهداف / مخرجات التعلم',
+        color: 'bg-teal-50 text-oman-teal border-teal-200',
+        rows: 4,
+        keywords: ['مخرجات', 'الأهداف', 'الاهداف', 'أهداف التعلم'],
+        placeholder: 'يتوقع من الطالب في نهاية الدرس أن يكون قادراً على أن...'
+      },
+      {
+        id: 'priorLearning',
+        number: 2,
+        title: 'التعلم القبلي والتمهيد',
+        color: 'bg-sky-50 text-sky-700 border-sky-200',
+        rows: 3,
+        keywords: ['التعلم القبلي', 'التمهيد', 'التهيئة'],
+        placeholder: 'مراجعة مكتسبات الدرس السابق وطرح سؤال التهيئة...'
+      },
+      {
+        id: 'concepts',
+        number: 3,
+        title: 'المفاهيم والمصطلحات الأساسية',
+        color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        rows: 3,
+        keywords: ['المفاهيم', 'المصطلحات'],
+        placeholder: 'أهم المفاهيم والمصطلحات الواردة في الدرس...'
+      },
+      {
+        id: 'strategies',
+        number: 4,
+        title: 'استراتيجيات وطرق التدريس',
+        color: 'bg-purple-50 text-purple-700 border-purple-200',
+        rows: 3,
+        keywords: ['استراتيجيات', 'طرق التدريس', 'الاستراتيجيات'],
+        placeholder: 'الحوار والمناقشة، التعلم التعاوني، العصف الذهني...'
+      },
+      {
+        id: 'resources',
+        number: 5,
+        title: 'الوسائل ومصادر التعلم',
+        color: 'bg-amber-50 text-amber-800 border-amber-200',
+        rows: 3,
+        keywords: ['الوسائل', 'مصادر التعلم', 'الأدوات'],
+        placeholder: 'الكتاب المدرسي، منصة نور التعليمية، العرض التقديمي...'
+      },
+      {
+        id: 'procedures',
+        number: 6,
+        title: 'آلية التنفيذ والإجراءات التعليمية (بالزمن)',
+        color: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        rows: 7,
+        keywords: ['آلية التنفيذ', 'الاجراءات', 'الإجراءات', 'سير الدرس', 'أنشطة التعليم'],
+        placeholder: 'خطوات تنفيذ الدرس (التمهيد، العرض، التطبيق، الغلق) مع دور المعلم والمتعلم والزمن...'
+      },
+      {
+        id: 'assessment',
+        number: 7,
+        title: 'التقويم التكويني والختامي',
+        color: 'bg-rose-50 text-rose-800 border-rose-200',
+        rows: 4,
+        keywords: ['التقويم', 'التقييم'],
+        placeholder: 'أسئلة التقويم البنائي أثناء الشرح والتقويم الختامي في نهاية الحصة...'
+      },
+      {
+        id: 'homework',
+        number: 8,
+        title: 'الواجب المنزلي والتعلم الذاتي',
+        color: 'bg-orange-50 text-orange-800 border-orange-200',
+        rows: 3,
+        keywords: ['الواجب', 'التعلم الذاتي'],
+        placeholder: 'الأنشطة والتدريبات المنزلية عبر الكتاب المدرسي أو منصة نور...'
+      },
+      {
+        id: 'reflection',
+        number: 9,
+        title: 'التأمل الذاتي للمعلم',
+        color: 'bg-slate-100 text-slate-700 border-slate-300',
+        rows: 3,
+        keywords: ['التأمل', 'التامل', 'ملاحظات المعلم'],
+        placeholder: 'نقاط القوة، التحديات، وخطة المعالجة والإثراء...'
+      }
+    ];
+
+    let storedBooks = [];
+    let selectedBookId = null;
+    let savedPlans = [];
+    let activeEditingPlanId = null;
+
+    let slidesData = [];
+    let currentSlideIdx = 0;
+    let currentPresentationTheme = 'oman';
+    let quizAnswersState = {};
+
+    let timerSeconds = 300;
+    let timerInitialSeconds = 300;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    let gameQuestions = [];
+    let matchingPairs = [];
+    let currentGameType = 'millionaire';
+    let currentGameMode = 'play';
+    let gameScore = 0;
+    let currentGameQIdx = 0;
+    let wheelRotation = 0;
+    let selectedWheelQ = null;
+    let flippedCards = [];
+    let matchedCards = [];
+
+    let userSubscriptionState = {
+      planType: 'free',
+      usedInPlan: 0,
+      totalInPlan: 1,
+      subscriberName: '',
+      region: '',
+      whatsappPhone: '',
+      transactionId: '',
+      paidAt: '',
+      paymentMethod: ''
+    };
+    let selectedPackageId = 'semester';
+    let selectedPayMethod = 'visa';
+    let currentGeneratedOtp = '';
+
     // =========================================================================
     // 2. INDEXED-DB STORAGE FOR TEXTBOOK PDFs (WITH SAFARI PRIVATE MODE FALLBACK)
     // =========================================================================
@@ -1381,7 +1646,6 @@
           req.onerror = () => reject(req.error);
         });
       } catch {
-        // Fallback for iOS Safari Private Browsing
         const existing = JSON.parse(localStorage.getItem(BOOKS_LS_FALLBACK_KEY) || '[]');
         existing.unshift(bookObj);
         localStorage.setItem(BOOKS_LS_FALLBACK_KEY, JSON.stringify(existing.slice(0, 5)));
@@ -1651,6 +1915,10 @@
         return;
       }
 
+      // Start fresh saved record for newly generated lesson
+      activeEditingPlanId = null;
+      updateEditingBadgeUI();
+
       const selectedBook = storedBooks.find(b => b.id === selectedBookId);
       const relevantBookText = selectedBook ? extractRelevantContextFromBook(selectedBook, lessonTitle) : '';
 
@@ -1789,7 +2057,6 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
           }
         }
 
-        // Fallback to built-in Smart Omani Pedagogical Engine if no API key or offline/hosted externally
         if (!result) {
           await new Promise(r => setTimeout(r, 650));
           result = buildLocalSmartOmaniLesson({
@@ -2033,7 +2300,7 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
     // =========================================================================
     // 5. NOOR PLATFORM FIELDS & SMART AUTO-FILL INJECTOR
     // =========================================================================
-    let noorColorMode = 'color'; // 'color' | 'bw'
+    let noorColorMode = 'color';
     let activitiesVariationSeed = 0;
 
     function setNoorPlanColorMode(mode) {
@@ -2491,14 +2758,11 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
       document.getElementById('slideTypeBadge').textContent = typeLabels[slide.type] || 'شريحة محتوى';
       document.getElementById('slideCounterText').textContent = `شريحة ${currentSlideIdx + 1} من ${slidesData.length}`;
 
-      // Sync editor inputs
       document.getElementById('editSlideTitle').value = slide.title || '';
       document.getElementById('editSlideBody').value = slide.body || '';
 
-      // Render slide HTML (shared between stage and fullscreen)
       canvas.innerHTML = buildSlideInnerHtml(slide, currentSlideIdx, false);
 
-      // Update thumbnails strip
       const strip = document.getElementById('slidesThumbnailsStrip');
       strip.innerHTML = slidesData.map((s, idx) => {
         const isActive = idx === currentSlideIdx;
@@ -2518,7 +2782,6 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
 
       updateQuizProgressUI();
 
-      // If fullscreen modal is open, update it too
       const fsModal = document.getElementById('fullscreenPresentationModal');
       if (fsModal && !fsModal.classList.contains('hidden')) {
         const fsCounter = document.getElementById('fsSlideCounter');
@@ -2535,6 +2798,7 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
         }
       }
     }
+
     function updateQuizProgressUI() {
       const quizSlides = slidesData.map((s, idx) => ({ s, idx })).filter(item => item.s.type === 'formative_quiz' || item.s.type === 'closing_quiz');
       const totalPossible = quizSlides.length * 10;
@@ -2945,7 +3209,7 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
               <button onclick="resetGameSession()" class="text-xs font-bold text-oman-teal hover:underline cursor-pointer">إعادة ترتيب</button>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              ${cards.map((c, idx) => {
+              ${cards.map(c => {
                 const isMatched = matchedCards.includes(c.id);
                 const isSelected = flippedCards.some(fc => fc.id === c.id);
                 return `
@@ -3060,8 +3324,260 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
     }
 
     // =========================================================================
-    // 10. SUBSCRIPTION & PACKAGES MANAGEMENT (FREE 1 / SEMESTER 25 / ANNUAL 55)
+    // 10. OWNER EDITOR MODE, SUBSCRIBER PROTECTION & SUBSCRIPTION PACKAGES
     // =========================================================================
+    const OWNER_AUTH_STORAGE_KEY = 'oman_noor_owner_auth_v1';
+    const OWNER_CONFIG_STORAGE_KEY = 'oman_noor_owner_config_v1';
+    let isOwnerAuthenticated = false;
+    let isSubscriberPreviewActive = false;
+
+    function getOwnerPasscode() {
+      return localStorage.getItem('oman_noor_owner_pin_v1') || 'asmaa2026';
+    }
+
+    function applySubscriberCodeProtection() {
+      document.addEventListener('contextmenu', (e) => {
+        if (!isOwnerAuthenticated || isSubscriberPreviewActive) {
+          if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+            e.preventDefault();
+          }
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.altKey && e.shiftKey && (e.key === 'A' || e.key === 'a' || e.key === 'ش')) {
+          e.preventDefault();
+          promptOwnerAccess();
+          return;
+        }
+
+        if (!isOwnerAuthenticated || isSubscriberPreviewActive) {
+          const isDevToolsKey =
+            e.key === 'F12' ||
+            (e.ctrlKey && e.shiftKey && ['I', 'i', 'J', 'j', 'C', 'c'].includes(e.key)) ||
+            (e.ctrlKey && ['U', 'u', 'S', 's'].includes(e.key)) ||
+            (e.metaKey && e.altKey && ['I', 'i', 'J', 'j', 'U', 'u'].includes(e.key));
+
+          if (isDevToolsKey) {
+            e.preventDefault();
+            showToast('هذا الإجراء محمي بصلاحيات ملكية المنصة (أسماء المزروعي).', 'warning');
+          }
+        }
+      });
+    }
+
+    function loadOwnerCustomConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(OWNER_CONFIG_STORAGE_KEY) || 'null');
+        if (saved) {
+          if (saved.brandTitle) {
+            const h1 = document.querySelector('header h1');
+            if (h1) h1.textContent = saved.brandTitle;
+          }
+          if (saved.merchantPhone) MERCHANT_PHONE = saved.merchantPhone;
+          if (saved.semesterPrice) PACKAGES_CONFIG.semester.price = saved.semesterPrice;
+          if (saved.annualPrice) PACKAGES_CONFIG.annual.price = saved.annualPrice;
+          if (saved.copyrightText) {
+            const cEl = document.getElementById('footerCopyrightText');
+            if (cEl) cEl.textContent = saved.copyrightText;
+          }
+        }
+      } catch (e) {
+        console.warn('Owner config load warning', e);
+      }
+    }
+
+    function promptOwnerAccess() {
+      if (isOwnerAuthenticated) {
+        openOwnerStudioModal();
+        return;
+      }
+      const modal = document.getElementById('ownerLoginModal');
+      const input = document.getElementById('ownerPasscodeInput');
+      if (input) input.value = '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => input?.focus(), 100);
+      }
+    }
+
+    function verifyOwnerLogin() {
+      const entered = (document.getElementById('ownerPasscodeInput')?.value || '').trim();
+      if (entered !== getOwnerPasscode()) {
+        playTone(220, 0.2);
+        showToast('رمز الدخول غير صحيح! هذه المنطقة مخصصة لمالكة المنصة فقط.', 'error');
+        return;
+      }
+
+      isOwnerAuthenticated = true;
+      isSubscriberPreviewActive = false;
+      sessionStorage.setItem(OWNER_AUTH_STORAGE_KEY, 'true');
+      closeModal('ownerLoginModal');
+      applyRolePermissionsUI();
+      playTone(760, 0.16);
+      showToast('مرحباً بكِ أستاذة أسماء المزروعي في وضع محرر المالك!', 'success');
+      openOwnerStudioModal();
+    }
+
+    function exitOwnerMode() {
+      isOwnerAuthenticated = false;
+      isSubscriberPreviewActive = false;
+      sessionStorage.removeItem(OWNER_AUTH_STORAGE_KEY);
+      applyRolePermissionsUI();
+      showToast('تم قفل وضع المالك وتفعيل وضع المشترك المحمي.', 'info');
+    }
+
+    function toggleSubscriberPreviewMode() {
+      if (!isOwnerAuthenticated) return;
+      isSubscriberPreviewActive = !isSubscriberPreviewActive;
+      applyRolePermissionsUI();
+      if (isSubscriberPreviewActive) {
+        showToast('تم تفعيل معاينة المشترك: يمكنكِ الآن رؤية الموقع تماماً كما يراه المستفيد.', 'info');
+      } else {
+        showToast('تمت العودة إلى وضع محرر المالك الكامل.', 'success');
+      }
+    }
+
+    function applyRolePermissionsUI() {
+      const floatingBar = document.getElementById('ownerFloatingToolbar');
+      const previewBanner = document.getElementById('subscriberPreviewBanner');
+      const ownerApiBox = document.getElementById('ownerApiKeyBox');
+      const btnTogglePreview = document.getElementById('btnTogglePreviewMode');
+
+      if (isOwnerAuthenticated && !isSubscriberPreviewActive) {
+        floatingBar?.classList.remove('hidden');
+        previewBanner?.classList.add('hidden');
+        ownerApiBox?.classList.remove('hidden');
+        if (btnTogglePreview) {
+          btnTogglePreview.innerHTML = `<i class="fa-solid fa-eye"></i><span>معاينة كيف يرى المشترك الموقع</span>`;
+        }
+      } else if (isOwnerAuthenticated && isSubscriberPreviewActive) {
+        floatingBar?.classList.add('hidden');
+        previewBanner?.classList.remove('hidden');
+        ownerApiBox?.classList.add('hidden');
+      } else {
+        floatingBar?.classList.add('hidden');
+        previewBanner?.classList.add('hidden');
+        ownerApiBox?.classList.add('hidden');
+      }
+    }
+
+    function openOwnerStudioModal() {
+      if (!isOwnerAuthenticated) return;
+      document.getElementById('ownerEditBrandTitle').value = document.querySelector('header h1')?.textContent.trim() || 'مُعين المعلم العُماني';
+      document.getElementById('ownerEditMerchantPhone').value = MERCHANT_PHONE;
+      document.getElementById('ownerEditSemesterPrice').value = PACKAGES_CONFIG.semester.price;
+      document.getElementById('ownerEditAnnualPrice').value = PACKAGES_CONFIG.annual.price;
+      document.getElementById('ownerEditCopyright').value = document.getElementById('footerCopyrightText')?.textContent.trim() || '';
+      document.getElementById('ownerEditNewPasscode').value = '';
+
+      runOwnerSecurityAudit();
+      const modal = document.getElementById('ownerStudioModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function saveOwnerSiteEdits() {
+      if (!isOwnerAuthenticated) return;
+      const brandTitle = document.getElementById('ownerEditBrandTitle').value.trim();
+      const merchantPhone = document.getElementById('ownerEditMerchantPhone').value.trim();
+      const semesterPrice = document.getElementById('ownerEditSemesterPrice').value.trim();
+      const annualPrice = document.getElementById('ownerEditAnnualPrice').value.trim();
+      const copyrightText = document.getElementById('ownerEditCopyright').value.trim();
+      const newPin = document.getElementById('ownerEditNewPasscode').value.trim();
+
+      if (newPin.length >= 4) {
+        localStorage.setItem('oman_noor_owner_pin_v1', newPin);
+      }
+
+      const cfg = { brandTitle, merchantPhone, semesterPrice, annualPrice, copyrightText };
+      localStorage.setItem(OWNER_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+      loadOwnerCustomConfig();
+      updateSubscriptionUI();
+      showToast('تم حفظ تعديلات المالك وتطبيقها على المنصة فوراً!', 'success');
+    }
+
+    function simulatePlanForOwner(planId) {
+      if (!isOwnerAuthenticated) return;
+      if (planId === 'free') {
+        userSubscriptionState.planType = 'free';
+        userSubscriptionState.usedInPlan = 0;
+        userSubscriptionState.totalInPlan = 1;
+      } else if (planId === 'semester') {
+        userSubscriptionState.planType = 'semester';
+        userSubscriptionState.usedInPlan = 0;
+        userSubscriptionState.totalInPlan = 25;
+      } else if (planId === 'annual') {
+        userSubscriptionState.planType = 'annual';
+        userSubscriptionState.usedInPlan = 0;
+        userSubscriptionState.totalInPlan = 55;
+      }
+      saveSubscriptionState();
+      updateSubscriptionUI();
+      showToast(`تمت محاكاة باقة (${planId}) لمعاينة تجربة المشترك.`, 'info');
+    }
+
+    function runOwnerSecurityAudit() {
+      const list = document.getElementById('securityAuditList');
+      if (!list) return;
+
+      const hasDefaultPin = getOwnerPasscode() === 'asmaa2026';
+      const hasExposedApiKey = !!(localStorage.getItem(CUSTOM_API_KEY_STORAGE) || '').trim();
+      const isHttps = window.location.protocol === 'https:';
+
+      const findings = [
+        {
+          level: 'warning',
+          title: 'تخزين رصيد الاشتراكات والدفع محلياً في المتصفح (Client-Side Storage)',
+          detail: 'حالياً تُحفظ بيانات الباقات في localStorage لكل مستخدم؛ أي مستخدم يمسح بيانات المتصفح أو يفتح من متصفح آخر سيحصل على درس مجاني جديد، كما أن التحقق من الدفع محاكى برمجياً. الحل عند التوسع التجاري: ربط الموقع بقاعدة بيانات سحابية (Supabase / Firebase) وبوابة دفع عُمانية معتمدة (ثواني Thawani).'
+        },
+        {
+          level: hasDefaultPin ? 'danger' : 'ok',
+          title: hasDefaultPin ? 'تنبيه أمني: ما زلتِ تستخدمين رمز المالك الافتراضي (asmaa2026)' : 'رمز دخول المالك مخصص ومؤمّن',
+          detail: hasDefaultPin
+            ? 'يُنصح بتغيير رمز دخول المالك فوراً من حقل «تغيير رمز الدخول السري للمالك» بالأسفل لحماية لوحة المحرر.'
+            : 'تم تغيير رمز المالك بنجاح ولا يمكن للمشتركين الوصول لوضع المحرر.'
+        },
+        {
+          level: hasExposedApiKey ? 'warning' : 'ok',
+          title: hasExposedApiKey ? 'مفتاح Gemini API محفوظ في المتصفح المحلي' : 'لا يوجد مفتاح API مكشوف في واجهة المشترك',
+          detail: hasExposedApiKey
+            ? 'حقل إدخال مفتاح API مخفي تماماً عن المشتركين، ولكن عند النشر التجاري يُفضّل تمرير الطلبات عبر خادم وسيط (Cloudflare Worker) لحماية المفتاح.'
+            : 'المنصة تعمل بالمحرك الذكي المدمج دون كشف أي مفاتيح برمجية في كود الصفحة.'
+        },
+        {
+          level: isHttps ? 'ok' : 'warning',
+          title: isHttps ? 'اتصال مشفر آمن (HTTPS) مفعّل' : 'الصفحة تعمل محلياً (غير مشفرة HTTPS بعد)',
+          detail: isHttps
+            ? 'الرابط مشفر بشهادة SSL لحماية بيانات المعلمين أثناء التصفح.'
+            : 'عند رفع الملف على GitHub Pages أو Netlify سيعمل تلقائياً ببروتوكول HTTPS الآمن.'
+        }
+      ];
+
+      list.innerHTML = findings.map(item => {
+        const styles = {
+          danger: 'bg-rose-100/80 border-rose-300 text-rose-950',
+          warning: 'bg-amber-100/80 border-amber-300 text-amber-950',
+          ok: 'bg-emerald-100/80 border-emerald-300 text-emerald-950'
+        };
+        const icons = {
+          danger: 'fa-circle-xmark text-rose-600',
+          warning: 'fa-triangle-exclamation text-amber-600',
+          ok: 'fa-circle-check text-emerald-600'
+        };
+        return `
+          <div class="p-3 rounded-xl border ${styles[item.level]} space-y-1">
+            <div class="font-extrabold text-xs flex items-center gap-1.5">
+              <i class="fa-solid ${icons[item.level]}"></i>
+              <span>${item.title}</span>
+            </div>
+            <p class="text-[11px] leading-relaxed opacity-90">${item.detail}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
     function loadSubscriptionState() {
       try {
         const raw = localStorage.getItem(SUBSCRIPTION_STORAGE_KEY);
@@ -3144,7 +3660,6 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
       if (!step1) return;
       const pkg = PACKAGES_CONFIG[selectedPackageId];
 
-      // Replace top summary card in Step 1 with interactive 2-package chooser
       const existingBanner = step1.querySelector('.bg-amber-50');
       if (existingBanner) {
         existingBanner.outerHTML = `
@@ -3156,7 +3671,7 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
               }">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-black text-oman-teal">الباقة الفصلية</span>
-                  <span class="text-sm font-black text-oman-crimson">2.500 ر.ع</span>
+                  <span class="text-sm font-black text-oman-crimson">${PACKAGES_CONFIG.semester.price} ر.ع</span>
                 </div>
                 <p class="text-[11px] font-bold text-slate-700 mt-1">تشمل 25 درساً متكاملاً فقط</p>
               </button>
@@ -3166,7 +3681,7 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
               }">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-black text-oman-teal">الباقة السنوية</span>
-                  <span class="text-sm font-black text-oman-crimson">5.000 ر.ع</span>
+                  <span class="text-sm font-black text-oman-crimson">${PACKAGES_CONFIG.annual.price} ر.ع</span>
                 </div>
                 <p class="text-[11px] font-bold text-slate-700 mt-1">50 درساً + 5 دروس مجانية (55 درساً)</p>
               </button>
@@ -3175,7 +3690,6 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
         `;
       }
 
-      // Sync Step 3 price & button labels
       const step3PriceEl = document.querySelector('#payStep3 .text-amber-300');
       if (step3PriceEl) step3PriceEl.textContent = `${pkg.price} ريال عُماني فقط (${pkg.name})`;
       const confirmBtn = document.getElementById('confirmPayBtn');
@@ -3228,16 +3742,13 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
       userSubscriptionState.region = region;
       userSubscriptionState.whatsappPhone = phone;
 
-      // Generate 4-digit OTP code
       currentGeneratedOtp = String(Math.floor(1000 + Math.random() * 9000));
       document.getElementById('otpTargetPhoneDisplay').textContent = `+968 ${phone}`;
       document.getElementById('generatedOtpDisplay').textContent = currentGeneratedOtp;
 
-      // Build official WhatsApp link with OTP message
       const waMsg = encodeURIComponent(`مرحباً ${fullName}، رمز التحقق (OTP) الخاص باشتراكك في منصة مُعين المعلم العُماني هو: ${currentGeneratedOtp}`);
       document.getElementById('openWhatsappDirectLink').href = `https://wa.me/968${phone}?text=${waMsg}`;
 
-      // Clear previous OTP inputs
       ['otpDigit1', 'otpDigit2', 'otpDigit3', 'otpDigit4'].forEach(id => {
         document.getElementById(id).value = '';
       });
@@ -3432,8 +3943,8 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
 
     function updateLessonHeaderDisplay({ grade, subject, lessonTitle, period, duration, dateVal, hasBook }) {
       document.getElementById('displayTitle').textContent = lessonTitle || '-- لم يحدد بعد --';
-      document.getElementById('displayGradeSubject').textContent = `${grade} — ${subject}`;
-      document.getElementById('displayPeriodDuration').textContent = `${period} (${duration} دقيقة)`;
+      document.getElementById('displayGradeSubject').textContent = `${grade || ''} — ${subject || ''}`.replace(/^ — | — $/g, '') || '--';
+      document.getElementById('displayPeriodDuration').textContent = `${period || 'الأولى'} (${duration || '40'} دقيقة)`;
       document.getElementById('displayDate').textContent = dateVal || '--';
       const srcBadge = document.getElementById('sourceBadge');
       if (srcBadge) {
@@ -3481,7 +3992,6 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
 
     function copyTextToClipboard(text) {
       try {
-        // Use synchronous execCommand first for maximum compatibility with iOS Safari & mobile webviews
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
@@ -3562,6 +4072,8 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
     }
 
     function resetForm() {
+      activeEditingPlanId = null;
+      updateEditingBadgeUI();
       document.getElementById('lessonTitleInput').value = '';
       document.getElementById('customNotesInput').value = '';
       NOOR_FIELDS.forEach(f => {
@@ -3576,7 +4088,19 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
       showToast('تم تفريغ الحقول لبدء تحضير درس جديد.', 'info');
     }
 
-    // History Storage
+    function updateEditingBadgeUI() {
+      const badge = document.getElementById('editingSavedBadge');
+      const saveLabel = document.getElementById('savePackageBtnLabel');
+      if (activeEditingPlanId) {
+        badge?.classList.remove('hidden');
+        if (saveLabel) saveLabel.textContent = 'حفظ التعديلات';
+      } else {
+        badge?.classList.add('hidden');
+        if (saveLabel) saveLabel.textContent = 'حفظ الحزمة';
+      }
+    }
+
+    // History Storage (Supports full restore + in-place update after editing)
     const HISTORY_KEY = 'oman_noor_saved_plans_v1';
     function loadSavedPlans() {
       try {
@@ -3599,14 +4123,17 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
         noorData[f.id] = document.getElementById(`field_${f.id}`)?.value || '';
       });
 
+      const planId = activeEditingPlanId || ('plan_' + Date.now());
       const entry = {
-        id: 'plan_' + Date.now(),
+        id: planId,
         title,
         grade: document.getElementById('gradeInput').value,
         subject: document.getElementById('subjectInput').value,
         period: document.getElementById('periodInput').value,
         duration: document.getElementById('durationInput').value,
         date: document.getElementById('dateInput').value,
+        customNotes: document.getElementById('customNotesInput')?.value || '',
+        selectedBookId: selectedBookId || '',
         savedAt: new Date().toLocaleDateString('ar-OM'),
         noorData,
         activities: {
@@ -3614,17 +4141,37 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
           average: document.getElementById('activity_average').value,
           gifted: document.getElementById('activity_gifted').value
         },
-        slides: slidesData,
-        gameQuestions,
-        matchingPairs
+        slides: JSON.parse(JSON.stringify(slidesData || [])),
+        gameQuestions: JSON.parse(JSON.stringify(gameQuestions || [])),
+        matchingPairs: JSON.parse(JSON.stringify(matchingPairs || []))
       };
 
-      savedPlans.unshift(entry);
-      if (savedPlans.length > 30) savedPlans.pop();
+      const existingIndex = savedPlans.findIndex(item => item.id === planId);
+      if (existingIndex !== -1) {
+        savedPlans[existingIndex] = entry;
+      } else {
+        savedPlans.unshift(entry);
+        if (savedPlans.length > 40) savedPlans.pop();
+      }
+
+      activeEditingPlanId = planId;
+      updateEditingBadgeUI();
+      updateLessonHeaderDisplay({
+        grade: entry.grade,
+        subject: entry.subject,
+        lessonTitle: entry.title,
+        period: entry.period,
+        duration: entry.duration,
+        dateVal: entry.date,
+        hasBook: !!entry.selectedBookId
+      });
+
       localStorage.setItem(HISTORY_KEY, JSON.stringify(savedPlans));
       const badge = document.getElementById('historyBadge');
       if (badge) badge.textContent = savedPlans.length;
-      if (!silent) showToast('تم حفظ الحزمة التعليمية في السجل بنجاح!', 'success');
+      if (!silent) {
+        showToast(existingIndex !== -1 ? 'تم حفظ التعديلات على التحضير المحفوظ بنجاح!' : 'تم حفظ الحزمة التعليمية في السجل بنجاح!', 'success');
+      }
     }
 
     function openHistoryModal() {
@@ -3634,14 +4181,22 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
         container.innerHTML = '<p class="text-center text-sm text-slate-500 py-8">لا توجد تحضيرات محفوظة في السجل بعد.</p>';
       } else {
         container.innerHTML = savedPlans.map(p => `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
-            <div>
-              <h4 class="text-sm font-extrabold text-slate-800">${escapeHtml(p.title)}</h4>
-              <p class="text-xs text-slate-500">${escapeHtml(p.grade)} • ${escapeHtml(p.subject)} • ${p.savedAt}</p>
+          <div class="p-3.5 rounded-xl border ${p.id === activeEditingPlanId ? 'border-oman-teal bg-oman-tealLight/40' : 'border-slate-200 bg-slate-50'} flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-extrabold text-slate-800 truncate">${escapeHtml(p.title)}</h4>
+                ${p.id === activeEditingPlanId ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-oman-teal text-white font-bold">مفتوح حالياً</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.grade || 'غير محدد')} • ${escapeHtml(p.subject || 'غير محدد')} • ${p.savedAt || ''}</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="restoreSavedPlan('${p.id}')" class="px-3 py-1.5 rounded-lg bg-oman-teal text-white text-xs font-bold hover:bg-oman-tealDark cursor-pointer">استرجاع</button>
-              <button onclick="deleteSavedPlan('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200 cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="restoreSavedPlan('${p.id}')" class="px-3.5 py-2 rounded-lg bg-oman-teal text-white text-xs font-extrabold hover:bg-oman-tealDark transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>فتح للتعديل</span>
+              </button>
+              <button type="button" onclick="deleteSavedPlan('${p.id}')" title="حذف التحضير" class="px-2.5 py-2 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200 transition cursor-pointer">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
             </div>
           </div>
         `).join('');
@@ -3652,42 +4207,97 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
     }
 
     function restoreSavedPlan(id) {
+      loadSavedPlans();
       const p = savedPlans.find(item => item.id === id);
-      if (!p) return;
+      if (!p) {
+        showToast('تعذر العثور على التحضير المطلوب في السجل.', 'error');
+        return;
+      }
+
+      activeEditingPlanId = p.id;
+      updateEditingBadgeUI();
+
+      // 1. Restore Form Metadata
+      const gradeSelect = document.getElementById('gradeInput');
+      if (gradeSelect) {
+        if (p.grade && !Array.from(gradeSelect.options).some(o => o.value === p.grade)) {
+          const opt = document.createElement('option');
+          opt.value = p.grade;
+          opt.textContent = p.grade;
+          gradeSelect.appendChild(opt);
+        }
+        gradeSelect.value = p.grade || '';
+      }
+
       document.getElementById('lessonTitleInput').value = p.title || '';
-      document.getElementById('gradeInput').value = p.grade || '';
       document.getElementById('subjectInput').value = p.subject || '';
       document.getElementById('periodInput').value = p.period || 'الأولى';
       document.getElementById('durationInput').value = p.duration || '40';
       document.getElementById('dateInput').value = p.date || '';
+      if (document.getElementById('customNotesInput')) {
+        document.getElementById('customNotesInput').value = p.customNotes || '';
+      }
 
+      if (p.selectedBookId && storedBooks.some(b => b.id === p.selectedBookId)) {
+        selectedBookId = p.selectedBookId;
+        renderBooksLibrary();
+      }
+
+      // 2. Restore Noor 9 Fields & auto-resize
       NOOR_FIELDS.forEach(f => {
         const el = document.getElementById(`field_${f.id}`);
-        if (el) { el.value = p.noorData?.[f.id] || ''; autoResizeTextarea(el); }
+        if (el) {
+          el.value = p.noorData?.[f.id] || '';
+          autoResizeTextarea(el);
+        }
       });
-      if (p.activities) {
-        document.getElementById('activity_support').value = p.activities.support || '';
-        document.getElementById('activity_average').value = p.activities.average || '';
-        document.getElementById('activity_gifted').value = p.activities.gifted || '';
-      }
-      if (p.slides?.length) {
-        slidesData = p.slides;
+
+      // 3. Restore Differentiated Activities & auto-resize
+      const sEl = document.getElementById('activity_support');
+      const aEl = document.getElementById('activity_average');
+      const gEl = document.getElementById('activity_gifted');
+      if (sEl) { sEl.value = p.activities?.support || ''; autoResizeTextarea(sEl); }
+      if (aEl) { aEl.value = p.activities?.average || ''; autoResizeTextarea(aEl); }
+      if (gEl) { gEl.value = p.activities?.gifted || ''; autoResizeTextarea(gEl); }
+
+      // 4. Restore Presentation Slides
+      if (Array.isArray(p.slides) && p.slides.length > 0) {
+        slidesData = JSON.parse(JSON.stringify(p.slides));
         currentSlideIdx = 0;
+        quizAnswersState = {};
         renderPresentationStudio();
       }
-      if (p.gameQuestions?.length) {
-        gameQuestions = p.gameQuestions;
-        matchingPairs = p.matchingPairs || matchingPairs;
+
+      // 5. Restore Educational Games
+      if (Array.isArray(p.gameQuestions) && p.gameQuestions.length > 0) {
+        gameQuestions = JSON.parse(JSON.stringify(p.gameQuestions));
+        matchingPairs = Array.isArray(p.matchingPairs) ? JSON.parse(JSON.stringify(p.matchingPairs)) : matchingPairs;
         resetGameSession();
         renderGameEditor();
       }
-      updateLessonHeaderDisplay({ grade: p.grade, subject: p.subject, lessonTitle: p.title, period: p.period, duration: p.duration, dateVal: p.date, hasBook: false });
+
+      updateLessonHeaderDisplay({
+        grade: p.grade,
+        subject: p.subject,
+        lessonTitle: p.title,
+        period: p.period,
+        duration: p.duration,
+        dateVal: p.date,
+        hasBook: !!p.selectedBookId
+      });
+
+      switchWorkspaceTab('noor');
       closeModal('historyModal');
-      showToast(`تم استرجاع تحضير "${p.title}" بنجاح!`, 'success');
+      playTone(680, 0.14);
+      showToast(`تم فتح تحضير "${p.title}" للتعديل! يمكنك تعديل أي حقل ثم الضغط على «حفظ التعديلات».`, 'success');
     }
 
     function deleteSavedPlan(id) {
       savedPlans = savedPlans.filter(p => p.id !== id);
+      if (activeEditingPlanId === id) {
+        activeEditingPlanId = null;
+        updateEditingBadgeUI();
+      }
       localStorage.setItem(HISTORY_KEY, JSON.stringify(savedPlans));
       openHistoryModal();
       const badge = document.getElementById('historyBadge');
@@ -3741,6 +4351,11 @@ ${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevant
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('dateInput').value = today;
       document.getElementById('displayDate').textContent = today;
+
+      isOwnerAuthenticated = sessionStorage.getItem(OWNER_AUTH_STORAGE_KEY) === 'true';
+      loadOwnerCustomConfig();
+      applySubscriberCodeProtection();
+      applyRolePermissionsUI();
 
       loadSubscriptionState();
       renderNoorFields();
