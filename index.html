@@ -2,7 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0F5C5C" />
   <title>مُعين المعلم العُماني | التحضير الإلكتروني المتكامل - منصة نور</title>
   
   <!-- Tailwind CSS -->
@@ -50,6 +54,19 @@
       font-family: 'Cairo', 'Tajawal', sans-serif;
       background-color: #F3F5F8;
       color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Prevent automatic zoom on iOS Safari / iPadOS when focusing inputs */
+    @media screen and (max-width: 1024px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    button, a, label, [role="button"] {
+      touch-action: manipulation;
     }
 
     /* Custom Scrollbar */
@@ -112,6 +129,33 @@
     .noor-card:focus-within {
       border-color: #0F5C5C;
       box-shadow: 0 4px 14px rgba(15, 92, 92, 0.08);
+    }
+
+    /* Monochrome (Black & White) Theme Mode for Noor Plan */
+    .noor-bw-mode .noor-card {
+      border-color: #334155 !important;
+      box-shadow: none !important;
+    }
+    .noor-bw-mode .noor-card-header {
+      background-color: #f8fafc !important;
+      border-bottom-color: #94a3b8 !important;
+    }
+    .noor-bw-mode .noor-field-badge {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+      border-color: #0f172a !important;
+    }
+    .noor-bw-mode .noor-copy-btn {
+      color: #0f172a !important;
+      border-color: #475569 !important;
+    }
+    .noor-bw-mode .noor-copy-btn:hover {
+      background-color: #0f172a !important;
+      color: #ffffff !important;
+    }
+    .noor-bw-mode .noor-toolbar-banner {
+      background: #0f172a !important;
+      border: 1px solid #334155 !important;
     }
 
     /* Card Flip Animation for Matching Game */
@@ -472,21 +516,33 @@
         <!-- TAB 1: NOOR PLATFORM LESSON PREPARATION (9 STANDARDIZED FIELDS)     -->
         <!-- =================================================================== -->
         <div id="panel_noor" class="workspace-panel space-y-4">
-          <!-- Action Toolbar for Noor -->
-          <div class="bg-gradient-to-l from-slate-800 to-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print shadow-sm">
+          <!-- Action Toolbar for Noor + Color / B&W Style Switcher -->
+          <div class="noor-toolbar-banner bg-gradient-to-l from-slate-800 to-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print shadow-sm">
             <div>
               <h3 class="text-sm sm:text-base font-extrabold text-amber-300 flex items-center gap-2">
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                 <span>التوزيع الذكي في منصة نور التعليمية</span>
               </h3>
-              <p class="text-xs text-slate-300 mt-0.5">انسخ التحضير كاملاً أو استخدم أداة اللصق التلقائي الذكي لتوزيع الأقسام في خانات نور بنقرة واحدة.</p>
+              <p class="text-xs text-slate-300 mt-0.5">اختر نمط عرض التحضير (ملوّن أو أبيض وأسود) أو الصقه مباشرة في منصة نور.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openNoorAutoFillModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-2 cursor-pointer">
+              <!-- Color vs Black & White Toggle -->
+              <div class="inline-flex items-center bg-black/35 border border-white/15 rounded-xl p-1" role="group" aria-label="نمط ألوان التحضير">
+                <button type="button" onclick="setNoorPlanColorMode('color')" id="btnNoorColorMode" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-palette"></i>
+                  <span>ملوّن</span>
+                </button>
+                <button type="button" onclick="setNoorPlanColorMode('bw')" id="btnNoorBwMode" class="px-3 py-1.5 rounded-lg text-slate-200 hover:text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                  <i class="fa-solid fa-circle-half-stroke"></i>
+                  <span>أبيض وأسود</span>
+                </button>
+              </div>
+
+              <button onclick="openNoorAutoFillModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-bolt"></i>
                 <span>لصق تلقائي ذكي في نور</span>
               </button>
-              <button onclick="copyAllForNoor()" id="copyAllBtn" class="px-4 py-2.5 rounded-xl bg-oman-crimson hover:bg-[#821528] text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-2 cursor-pointer">
+              <button onclick="copyAllForNoor()" id="copyAllBtn" class="px-3.5 py-2 rounded-xl bg-oman-crimson hover:bg-[#821528] text-white text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-copy"></i>
                 <span>نسخ الكل مرتباً</span>
               </button>
@@ -507,9 +563,13 @@
                 <i class="fa-solid fa-layer-group text-amber-600"></i>
                 <span>الأنشطة التعليمية المتمايزة وفق الفروق الفردية</span>
               </h3>
-              <p class="text-xs text-slate-500 mt-0.5">أنشطة صفية ولاصفية مصممة لثلاث مستويات، قابلة للتعديل والطباعة كأوراق عمل للطلبة.</p>
+              <p class="text-xs text-slate-500 mt-0.5">أنشطة صفية ولاصفية مصممة لثلاث مستويات، قابلة للتعديل وإعادة التوليد والطباعة كأوراق عمل.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="regenerateActivitiesForSameLesson()" id="regenActivitiesBtn" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span>توليد أنشطة جديدة لنفس الدرس</span>
+              </button>
               <button onclick="copyAllActivities()" class="px-3.5 py-2 rounded-xl bg-oman-teal text-white hover:bg-oman-tealDark text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-regular fa-copy"></i>
                 <span>نسخ جميع الأنشطة</span>
@@ -1085,67 +1145,91 @@
   <!-- ======================================================================= -->
   <!-- MODAL: SMART NOOR PLATFORM AUTO-FILL INJECTOR                           -->
   <!-- ======================================================================= -->
-  <div id="noorAutoFillModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+  <div id="noorAutoFillModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
       <div class="bg-gradient-to-l from-emerald-800 to-oman-teal text-white px-5 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <i class="fa-solid fa-bolt text-amber-300 text-lg"></i>
           <div>
-            <h3 class="font-extrabold text-sm sm:text-base">أداة اللصق التلقائي الذكي في منصة نور العمانية</h3>
-            <p class="text-[11px] text-teal-100">توزيع جميع أقسام التحضير التسعة في خاناتها الصحيحة داخل منصة نور بنقرة واحدة</p>
+            <h3 class="font-extrabold text-sm sm:text-base">أداة اللصق الذكي في منصة نور (جميع المتصفحات والأجهزة)</h3>
+            <p class="text-[11px] text-teal-100">متوافق مع Safari و Chrome و Edge على اللابتوب والآيباد والموبايل</p>
           </div>
         </div>
-        <button onclick="closeModal('noorAutoFillModal')" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+        <button onclick="closeModal('noorAutoFillModal')" class="w-9 h-9 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
-          <h4 class="font-extrabold text-emerald-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-check text-emerald-600"></i>
-            <span>كيف يعمل اللصق الذكي في منصة نور؟</span>
-          </h4>
-          <p class="text-xs leading-relaxed text-emerald-800">
-            يقوم الكود الذكي المولّد أدناه بفحص صفحة التحضير المفتوحة في <strong>البوابة التعليمية / منصة نور</strong>، ويتعرف تلقائياً على حقول الإدخال (عبر مطابقة عناوين الحقول أو ترتيبها التسلسلي المعتمد) ويقوم بملئها جميعاً دفعة واحدة مع تفعيل أحداث الحفظ التلقائي للمنصة!
-          </p>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700">
+        <!-- Browser & Device Compatibility Badges -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-2.5 rounded-xl border border-slate-200 text-[11px] font-bold text-slate-700">
+          <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 flex items-center gap-1"><i class="fa-brands fa-safari text-sky-600"></i> Safari (آيفون/آيباد/ماك)</span>
+          <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 flex items-center gap-1"><i class="fa-brands fa-chrome text-emerald-600"></i> Google Chrome</span>
+          <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 flex items-center gap-1"><i class="fa-brands fa-edge text-blue-600"></i> Microsoft Edge</span>
+          <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 flex items-center gap-1"><i class="fa-brands fa-android text-green-600"></i> Android</span>
         </div>
 
-        <!-- Method 1: Bookmarklet Drag Button -->
-        <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/70">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-slate-800">الطريقة الأولى (الأسرع): زر المفضلة الذكي (Bookmarklet)</span>
-            <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">اسحب الزر لشريط المفضلة</span>
+        <!-- Mobile & iPad Sequential One-Tap Copy Assistant (Works 100% on iOS/iPadOS/Android) -->
+        <div class="border-2 border-oman-teal/30 rounded-2xl p-4 space-y-3 bg-oman-tealLight/35">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-extrabold text-oman-tealDark text-xs sm:text-sm flex items-center gap-1.5">
+                <i class="fa-solid fa-mobile-screen-button text-oman-teal"></i>
+                <span>الوضع السريع للآيباد والموبايل (Safari / Chrome / Edge):</span>
+              </h4>
+              <p class="text-[11px] text-slate-600 mt-0.5">اضغط على زر القسم لنسخه فوراً والانتقال تلقائياً للقسم التالي للصقه في منصة نور بلمسة واحدة:</p>
+            </div>
+            <button type="button" onclick="copyAllForNoor()" class="px-3 py-2 rounded-xl bg-oman-crimson hover:bg-[#821528] text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-copy"></i>
+              <span>نسخ التحضير كاملاً</span>
+            </button>
           </div>
-          <p class="text-xs text-slate-600">اسحب الزر الأخضر التالي وأفلته في <strong>شريط المفضلة (Bookmarks Bar)</strong> في متصفحك، وعند فتح صفحة التحضير في منصة نور اضغط عليه ليتم اللصق فوراً:</p>
-          <div class="flex items-center justify-center py-2">
-            <a id="noorBookmarkletLink" href="#" onclick="event.preventDefault(); showToast('اسحب هذا الزر إلى شريط المفضلة في الأعلى، أو استخدم زر نسخ الكود بالأسفل.', 'info');" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-md border-2 border-dashed border-emerald-200 flex items-center gap-2 cursor-grab">
+          <div id="mobileSequentialCopyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Populated dynamically with all 9 fields for instant 1-tap sequential copy -->
+          </div>
+        </div>
+
+        <!-- Method 1: Bookmarklet Drag Button (Chrome, Edge, Safari Desktop & iPad) -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="font-extrabold text-slate-800">للحاسوب والآيباد: زر المفضلة الذكي (Chrome / Edge / Safari)</span>
+            <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">توزيع تلقائي دفعة واحدة</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            اسحب الزر الأخضر التالي إلى <strong>شريط المفضلة (Bookmarks / Favorites)</strong> في متصفح Chrome أو Edge أو Safari (أو انسخ الرابط وأضفه كمفضلة على الآيباد)، وعند فتح صفحة التحضير في منصة نور اضغط عليه ليملأ جميع الحقول والمحررات تلقائياً:
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2 py-1.5">
+            <a id="noorBookmarkletLink" href="#" onclick="event.preventDefault(); showToast('اسحب هذا الزر إلى شريط المفضلة في متصفحك (Chrome/Edge/Safari) أو اضغط زر نسخ رابط المفضلة بجانبه.', 'info');" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-md border-2 border-dashed border-emerald-200 flex items-center gap-2 cursor-grab">
               <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i>
               <span>⚡ لصق التحضير في منصة نور</span>
             </a>
+            <button type="button" onclick="copyNoorBookmarkletUrl()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-bookmark text-amber-300"></i>
+              <span>نسخ رابط المفضلة (للآيباد/سفاري)</span>
+            </button>
           </div>
         </div>
 
-        <!-- Method 2: One-Click Copy Smart Script -->
+        <!-- Method 2: One-Click Copy Smart Script (Desktop Chrome, Edge, Safari) -->
         <div class="border border-slate-200 rounded-xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-slate-800">الطريقة الثانية: نسخ سكريبت الحقن المباشر</span>
-            <button onclick="copyNoorInjectorScript()" class="px-3.5 py-1.5 rounded-xl bg-oman-teal hover:bg-oman-tealDark text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-800">سكريبت الحقن المباشر (Chrome / Edge / Safari)</span>
+            <button onclick="copyNoorInjectorScript()" class="px-3.5 py-2 rounded-xl bg-oman-teal hover:bg-oman-tealDark text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
               <i class="fa-regular fa-copy"></i>
               <span>نسخ كود اللصق الذكي</span>
             </button>
           </div>
           <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1">
             <li>اضغط على زر <strong>«نسخ كود اللصق الذكي»</strong> أعلاه.</li>
-            <li>انتقل إلى صفحة إضافة تحضير درس في <strong>منصة نور</strong>، واضغط <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">F12</kbd> (أو كليك يمين ثم فحص / Inspect) واختر تبويب <strong>Console</strong>.</li>
-            <li>ألصق الكود واضغط <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">Enter</kbd> ليتوزع التحضير بالكامل في خاناته فوراً!</li>
+            <li>افتح صفحة التحضير في <strong>منصة نور</strong> على متصفح Chrome أو Edge أو Safari، وافتح أدوات المطور (<kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">F12</kbd> أو <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">Cmd+Option+C</kbd> في سفاري) واختر <strong>Console</strong>.</li>
+            <li>ألصق الكود واضغط <kbd class="px-1.5 py-0.5 bg-slate-200 rounded font-mono text-[11px]">Enter</kbd> ليتوزع التحضير في جميع الحقول والمحررات فوراً!</li>
           </ol>
-          <textarea id="noorInjectorScriptPreview" readonly rows="4" class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-400 font-mono text-[11px] p-3 outline-none" dir="ltr"></textarea>
+          <textarea id="noorInjectorScriptPreview" readonly rows="3" class="w-full rounded-xl border border-slate-300 bg-slate-900 text-emerald-400 font-mono text-[11px] p-3 outline-none" dir="ltr"></textarea>
         </div>
       </div>
 
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button onclick="closeModal('noorAutoFillModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition cursor-pointer">إغلاق</button>
+        <button onclick="closeModal('noorAutoFillModal')" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-700 transition cursor-pointer">إغلاق</button>
       </div>
     </div>
   </div>
@@ -1245,178 +1329,16 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURATION & NOOR PLATFORM SCHEMA
-    // =========================================================================
-    const apiKey = ""; // Canvas runtime automatically injects API key
-
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    const NOOR_FIELDS = [
-      {
-        id: 'objectives',
-        number: '1',
-        title: 'أهداف / مخرجات التعلم (معرفية، مهارية، وجدانية)',
-        keywords: ['أهداف', 'مخرجات', 'الهدف', 'المخرجات'],
-        color: 'text-teal-700 bg-teal-50 border-teal-200',
-        placeholder: 'يتوقع من الطالب في نهاية الدرس أن:\n• (معرفي) يوضح...\n• (مهاري) يطبق / يستنتج...\n• (وجداني) يقدّر...',
-        rows: 4
-      },
-      {
-        id: 'priorLearning',
-        number: '2',
-        title: 'التعلم القبلي والتمهيد',
-        keywords: ['القبلي', 'التمهيد', 'التهيئة'],
-        color: 'text-amber-700 bg-amber-50 border-amber-200',
-        placeholder: 'مراجعة الخبرات السابقة وطرح سؤال مثير للتفكير أو موقف حياتي من البيئة العمانية لتهيئة الطلبة...',
-        rows: 3
-      },
-      {
-        id: 'concepts',
-        number: '3',
-        title: 'المفاهيم والمصطلحات الأساسية',
-        keywords: ['المفاهيم', 'المصطلحات'],
-        color: 'text-indigo-700 bg-indigo-50 border-indigo-200',
-        placeholder: 'أهم المفاهيم والمصطلحات العلمية/الأدبية الواردة في الدرس...',
-        rows: 2
-      },
-      {
-        id: 'strategies',
-        number: '4',
-        title: 'الاستراتيجيات وطرق التدريس',
-        keywords: ['الاستراتيجيات', 'طرق التدريس', 'أساليب'],
-        color: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-        placeholder: 'الحوار والمناقشة، التعلم التعاوني، العصف الذهني، الاستقصاء، التعلم النشط...',
-        rows: 2
-      },
-      {
-        id: 'resources',
-        number: '5',
-        title: 'الوسائل ومصادر التعلم',
-        keywords: ['الوسائل', 'مصادر التعلم', 'الأدوات'],
-        color: 'text-sky-700 bg-sky-50 border-sky-200',
-        placeholder: 'الكتاب المدرسي، السبورة التفاعلية، عرض تقديمي، بطاقات تعليمية، منصة نور التعليمية...',
-        rows: 2
-      },
-      {
-        id: 'procedures',
-        number: '6',
-        title: 'آلية التنفيذ / إجراءات سير الدرس (دور المعلم ودور المتعلم مع التوقيت الزمني)',
-        keywords: ['آلية التنفيذ', 'إجراءات', 'سير الدرس', 'الأنشطة التعليمية'],
-        color: 'text-oman-crimson bg-rose-50 border-rose-200',
-        placeholder: '• التمهيد (5 دقائق): يقوم المعلم بـ... ويقوم المتعلم بـ...\n• العرض والمناقشة (20 دقيقة): ...\n• التطبيق والتدريب (10 دقائق): ...\n• الغلق الختامي (5 دقائق): ...',
-        rows: 7
-      },
-      {
-        id: 'assessment',
-        number: '7',
-        title: 'التقويم التكويني والختامي',
-        keywords: ['التقويم', 'التكويني', 'الختامي'],
-        color: 'text-purple-700 bg-purple-50 border-purple-200',
-        placeholder: '• التقويم التكويني (البنائي): أسئلة شفهية وملاحظة أداء المجموعات أثناء التنفيذ.\n• التقويم الختامي: نشاط ختامي لقياس مدى تحقق مخرجات التعلم...',
-        rows: 4
-      },
-      {
-        id: 'homework',
-        number: '8',
-        title: 'الواجب المنزلي / التعلم الذاتي',
-        keywords: ['الواجب', 'التعلم الذاتي'],
-        color: 'text-orange-700 bg-orange-50 border-orange-200',
-        placeholder: 'حل نشاط الكتاب المدرسي صفحة (...) أو بحث إثرائي عبر منصة نور...',
-        rows: 2
-      },
-      {
-        id: 'reflection',
-        number: '9',
-        title: 'ملاحظات المعلم والتأمل الذاتي',
-        keywords: ['ملاحظات', 'التأمل الذاتي'],
-        color: 'text-slate-700 bg-slate-100 border-slate-300',
-        placeholder: 'نقاط القوة في تنفيذ الحصة، التحديات التي واجهت الطلبة، وخطط المعالجة/الإثراء القادمة...',
-        rows: 2
-      }
-    ];
-
-    // Global State
-    let storedBooks = [];
-    let selectedBookId = null;
-    let savedPlans = [];
-
-    // Subscription & Packages State:
-    // 1. Free Trial: 1 free complete lesson
-    // 2. Semester Plan: 2.500 OMR -> 25 complete lessons
-    // 3. Annual Plan: 5.000 OMR -> 55 complete lessons (50 + 5 free)
-    const FREE_TRIAL_LIMIT = 1;
-    const SUBSCRIPTION_STORAGE_KEY = 'oman_noor_user_subscription_v2';
-    const CUSTOM_API_KEY_STORAGE = 'oman_noor_custom_gemini_key';
-    const MERCHANT_PHONE = '92977432';
-
-    const PACKAGES_CONFIG = {
-      semester: {
-        id: 'semester',
-        name: 'الباقة الفصلية',
-        price: '2.500',
-        lessons: 25,
-        desc: '25 درساً متكاملاً فقط'
-      },
-      annual: {
-        id: 'annual',
-        name: 'الباقة السنوية',
-        price: '5.000',
-        lessons: 55,
-        desc: '50 درساً متكاملاً + 5 دروس مجانية'
-      }
-    };
-
-    let selectedPackageId = 'semester';
-
-    let userSubscriptionState = {
-      planType: 'free', // 'free' | 'semester' | 'annual'
-      usedInPlan: 0,
-      totalInPlan: FREE_TRIAL_LIMIT,
-      subscriberName: '',
-      region: '',
-      whatsappPhone: '',
-      transactionId: '',
-      paidAt: '',
-      paymentMethod: ''
-    };
-    let currentGeneratedOtp = '';
-    let selectedPayMethod = 'visa';
-
-    // Presentation State
-    let slidesData = [];
-    let currentSlideIdx = 0;
-    let currentPresentationTheme = 'oman';
-    let quizAnswersState = {}; // { slideIndex: selectedOptionIndex }
-
-    // Classroom Timer State
-    let timerSeconds = 300; // Default 5 mins
-    let timerInitialSeconds = 300;
-    let timerInterval = null;
-    let isTimerRunning = false;
-
-    // Games State
-    let currentGameType = 'millionaire';
-    let currentGameMode = 'play';
-    let gameQuestions = [];
-    let matchingPairs = [];
-    let gameScore = 0;
-    let currentGameQIdx = 0;
-    let wheelRotation = 0;
-    let selectedWheelQ = null;
-    let flippedCards = [];
-    let matchedCards = [];
-
-    // =========================================================================
-    // 2. INDEXED-DB STORAGE FOR TEXTBOOK PDFs
+    // 2. INDEXED-DB STORAGE FOR TEXTBOOK PDFs (WITH SAFARI PRIVATE MODE FALLBACK)
     // =========================================================================
     const DB_NAME = 'OmanNoorBooksDB';
     const DB_VERSION = 1;
     const STORE_NAME = 'textbooks';
+    const BOOKS_LS_FALLBACK_KEY = 'oman_noor_books_fallback_v1';
 
     function openBooksDB() {
       return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
         const request = indexedDB.open(DB_NAME, DB_VERSION);
         request.onupgradeneeded = (e) => {
           const db = e.target.result;
@@ -1432,7 +1354,7 @@
     async function getAllBooksFromDB() {
       try {
         const db = await openBooksDB();
-        return new Promise((resolve, reject) => {
+        return await new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readonly');
           const store = tx.objectStore(STORE_NAME);
           const req = store.getAll();
@@ -1440,30 +1362,48 @@
           req.onerror = () => reject(req.error);
         });
       } catch {
-        return [];
+        try {
+          return JSON.parse(localStorage.getItem(BOOKS_LS_FALLBACK_KEY) || '[]');
+        } catch {
+          return [];
+        }
       }
     }
 
     async function saveBookToDB(bookObj) {
-      const db = await openBooksDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.put(bookObj);
-        req.onsuccess = () => resolve(true);
-        req.onerror = () => reject(req.error);
-      });
+      try {
+        const db = await openBooksDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put(bookObj);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        // Fallback for iOS Safari Private Browsing
+        const existing = JSON.parse(localStorage.getItem(BOOKS_LS_FALLBACK_KEY) || '[]');
+        existing.unshift(bookObj);
+        localStorage.setItem(BOOKS_LS_FALLBACK_KEY, JSON.stringify(existing.slice(0, 5)));
+        return true;
+      }
     }
 
     async function deleteBookFromDB(id) {
-      const db = await openBooksDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.delete(id);
-        req.onsuccess = () => resolve(true);
-        req.onerror = () => reject(req.error);
-      });
+      try {
+        const db = await openBooksDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.delete(id);
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        const existing = JSON.parse(localStorage.getItem(BOOKS_LS_FALLBACK_KEY) || '[]');
+        localStorage.setItem(BOOKS_LS_FALLBACK_KEY, JSON.stringify(existing.filter(b => b.id !== id)));
+        return true;
+      }
     }
 
     // =========================================================================
@@ -2093,19 +2033,41 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
     // =========================================================================
     // 5. NOOR PLATFORM FIELDS & SMART AUTO-FILL INJECTOR
     // =========================================================================
+    let noorColorMode = 'color'; // 'color' | 'bw'
+    let activitiesVariationSeed = 0;
+
+    function setNoorPlanColorMode(mode) {
+      noorColorMode = mode;
+      const panel = document.getElementById('panel_noor');
+      const btnColor = document.getElementById('btnNoorColorMode');
+      const btnBw = document.getElementById('btnNoorBwMode');
+
+      if (mode === 'bw') {
+        if (panel) panel.classList.add('noor-bw-mode');
+        if (btnBw) btnBw.className = 'px-3 py-1.5 rounded-lg bg-white text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer';
+        if (btnColor) btnColor.className = 'px-3 py-1.5 rounded-lg text-slate-200 hover:text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer';
+        showToast('تم تفعيل نمط التحضير باللون الأبيض والأسود.', 'info');
+      } else {
+        if (panel) panel.classList.remove('noor-bw-mode');
+        if (btnColor) btnColor.className = 'px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer';
+        if (btnBw) btnBw.className = 'px-3 py-1.5 rounded-lg text-slate-200 hover:text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer';
+        showToast('تم تفعيل نمط التحضير الملوّن.', 'info');
+      }
+    }
+
     function renderNoorFields() {
       const container = document.getElementById('noorFieldsContainer');
       container.innerHTML = NOOR_FIELDS.map(field => `
         <div class="noor-card bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
-          <div class="px-4 sm:px-5 py-3 bg-slate-50/90 border-b border-slate-200/70 flex items-center justify-between gap-2">
+          <div class="noor-card-header px-4 sm:px-5 py-3 bg-slate-50/90 border-b border-slate-200/70 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-extrabold shrink-0 ${field.color}">
+              <span class="noor-field-badge w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-extrabold shrink-0 ${field.color}">
                 ${field.number}
               </span>
               <h3 class="font-bold text-slate-800 text-xs sm:text-sm">${field.title}</h3>
             </div>
             
-            <button type="button" onclick="copySingleField('${field.id}', '${field.title}')" id="copyBtn_${field.id}" class="no-print shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-oman-teal text-oman-teal hover:text-white border border-teal-700/25 text-xs font-bold shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
+            <button type="button" onclick="copySingleField('${field.id}', '${field.title}')" id="copyBtn_${field.id}" class="noor-copy-btn no-print shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-oman-teal text-oman-teal hover:text-white border border-teal-700/25 text-xs font-bold shadow-2xs transition flex items-center gap-1.5 cursor-pointer">
               <i class="fa-regular fa-copy"></i>
               <span>نسخ</span>
             </button>
@@ -2136,43 +2098,114 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       const serialized = JSON.stringify(dataObj);
       return `(function(){
   const plan = ${serialized};
+  const collectDocs = (rootDoc) => {
+    let docs = [rootDoc];
+    try {
+      rootDoc.querySelectorAll('iframe').forEach(fr => {
+        try { if (fr.contentDocument) docs = docs.concat(collectDocs(fr.contentDocument)); } catch(e){}
+      });
+    } catch(e){}
+    return docs;
+  };
+  const allDocs = collectDocs(document);
   const setVal = (el, val) => {
     if(!el || !val) return false;
-    if(el.isContentEditable){ el.innerText = val; }
-    else {
-      const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-      const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-      if(setter) setter.call(el, val); else el.value = val;
-    }
-    el.dispatchEvent(new Event('input', {bubbles:true}));
-    el.dispatchEvent(new Event('change', {bubbles:true}));
-    return true;
+    try {
+      el.focus();
+      if(el.isContentEditable || (el.ownerDocument && el.ownerDocument.body === el)){
+        el.innerHTML = val.replace(/\\n/g, '<br>');
+      } else {
+        const win = el.ownerDocument.defaultView || window;
+        const proto = el.tagName === 'TEXTAREA' ? win.HTMLTextAreaElement.prototype : win.HTMLInputElement.prototype;
+        const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+        if(setter) setter.call(el, val); else el.value = val;
+      }
+      el.dispatchEvent(new Event('input', {bubbles:true}));
+      el.dispatchEvent(new Event('change', {bubbles:true}));
+      el.dispatchEvent(new Event('blur', {bubbles:true}));
+      return true;
+    } catch(e){ return false; }
   };
-  const editors = Array.from(document.querySelectorAll('textarea, [contenteditable="true"]')).filter(el => el.offsetParent !== null);
+  let editors = [];
+  allDocs.forEach(doc => {
+    doc.querySelectorAll('textarea, [contenteditable="true"]').forEach(el => {
+      if(el.offsetParent !== null || el.clientHeight > 0) editors.push(el);
+    });
+    if(doc !== document && doc.body && doc.body.isContentEditable) editors.push(doc.body);
+  });
   let filled = 0;
-  // 1. Match by nearby label/heading keywords
+  const usedEditors = new Set();
   plan.fields.forEach(f => {
     if(!f.value) return;
     for(const ed of editors){
-      const box = ed.closest('div, td, tr, section, form') || ed.parentElement;
-      const labelText = (box ? box.innerText : '') + ' ' + (ed.placeholder || '') + ' ' + (ed.name || '');
+      if(usedEditors.has(ed)) continue;
+      const frameEl = ed.ownerDocument !== document ? ed.ownerDocument.defaultView?.frameElement : null;
+      const host = frameEl || ed;
+      const box = host.closest('div, td, tr, section, form, fieldset') || host.parentElement;
+      const labelText = ((box ? box.innerText : '') + ' ' + (host.placeholder || '') + ' ' + (host.name || '') + ' ' + (host.id || '') + ' ' + (host.title || '')).trim();
       if(f.keywords.some(k => labelText.includes(k))){
-        if(setVal(ed, f.value)) { filled++; ed.dataset.noorFilled = '1'; break; }
+        if(setVal(ed, f.value)) { filled++; usedEditors.add(ed); break; }
       }
     }
   });
-  // 2. Fallback sequential distribution if labels differ
   if(filled < 3 && editors.length > 0){
     filled = 0;
     plan.fields.forEach((f, idx) => {
       if(editors[idx] && f.value){ setVal(editors[idx], f.value); filled++; }
     });
   }
-  // Fill lesson title input if found
-  const titleInput = Array.from(document.querySelectorAll('input[type="text"]')).find(i => (i.placeholder+i.name).includes('عنوان') || (i.closest('div')?.innerText||'').includes('عنوان الدرس'));
-  if(titleInput && plan.title) setVal(titleInput, plan.title);
-  alert('✅ تم توزيع ' + filled + ' أقسام من التحضير في منصة نور بنجاح! (مُعين المعلم العُماني - أسماء المزروعي)');
+  allDocs.forEach(doc => {
+    const titleInput = Array.from(doc.querySelectorAll('input[type="text"]')).find(i => ((i.placeholder||'')+(i.name||'')+(i.closest('div')?.innerText||'')).includes('عنوان'));
+    if(titleInput && plan.title) setVal(titleInput, plan.title);
+  });
+  alert('✅ تم توزيع ' + filled + ' أقسام من التحضير في منصة نور بنجاح على متصفحك! (مُعين المعلم العُماني - أسماء المزروعي)');
 })();`;
+    }
+
+    let sequentialCopiedSet = new Set();
+
+    function renderMobileSequentialCopyGrid() {
+      const grid = document.getElementById('mobileSequentialCopyGrid');
+      if (!grid) return;
+      grid.innerHTML = NOOR_FIELDS.map(f => {
+        const isCopied = sequentialCopiedSet.has(f.id);
+        const hasText = (document.getElementById(`field_${f.id}`)?.value || '').trim().length > 0;
+        return `
+          <button type="button" onclick="copySequentialField('${f.id}', '${f.number}. ${f.title}')" class="p-3 rounded-xl border-2 text-right transition flex items-center justify-between gap-2 cursor-pointer ${
+            isCopied
+              ? 'bg-emerald-100 border-emerald-500 text-emerald-950'
+              : hasText
+                ? 'bg-white hover:bg-teal-50 border-slate-200 text-slate-800'
+                : 'bg-slate-100 border-slate-200 text-slate-400'
+          }">
+            <span class="text-xs font-extrabold truncate">${f.number}. ${f.title}</span>
+            <span class="px-2 py-1 rounded-lg text-[11px] font-black shrink-0 ${isCopied ? 'bg-emerald-600 text-white' : 'bg-oman-teal text-white'}">
+              ${isCopied ? '✓ تم النسخ' : 'نسخ'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function copySequentialField(fieldId, label) {
+      const el = document.getElementById(`field_${fieldId}`);
+      if (!el || !el.value.trim()) {
+        showToast('هذا القسم فارغ حالياً.', 'warning');
+        return;
+      }
+      if (copyTextToClipboard(el.value)) {
+        sequentialCopiedSet.add(fieldId);
+        renderMobileSequentialCopyGrid();
+        playTone(680, 0.12);
+        showToast(`تم نسخ (${label})! انتقل لمنصة نور والصقه الآن.`, 'success');
+      }
+    }
+
+    function copyNoorBookmarkletUrl() {
+      const url = document.getElementById('noorBookmarkletLink')?.href || '';
+      if (url && copyTextToClipboard(url)) {
+        showToast('تم نسخ رابط المفضلة الذكي! أضفه إلى المفضلة في Safari أو Chrome على جهازك.', 'success');
+      }
     }
 
     function openNoorAutoFillModal() {
@@ -2181,6 +2214,9 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
         showToast('يرجى توليد التحضير أو تعبئة الحقول أولاً قبل استخدام اللصق الذكي.', 'warning');
         return;
       }
+
+      sequentialCopiedSet.clear();
+      renderMobileSequentialCopyGrid();
 
       const rawScript = buildNoorSmartInjectorCode();
       document.getElementById('noorInjectorScriptPreview').value = rawScript;
@@ -2199,8 +2235,106 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
     }
 
     // =========================================================================
-    // 6. DIFFERENTIATED ACTIVITIES HELPERS
+    // 6. DIFFERENTIATED ACTIVITIES HELPERS & REGENERATION
     // =========================================================================
+    async function regenerateActivitiesForSameLesson() {
+      const grade = document.getElementById('gradeInput').value.trim();
+      const subject = document.getElementById('subjectInput').value.trim();
+      const lessonTitle = document.getElementById('lessonTitleInput').value.trim();
+
+      if (!lessonTitle) {
+        showToast('يرجى إدخال عنوان الدرس وتوليد التحضير أولاً.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('regenActivitiesBtn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري توليد أنشطة بديلة...</span>`;
+
+      activitiesVariationSeed++;
+      const selectedBook = storedBooks.find(b => b.id === selectedBookId);
+      const relevantBookText = selectedBook ? extractRelevantContextFromBook(selectedBook, lessonTitle) : '';
+      const activeApiKey = (localStorage.getItem(CUSTOM_API_KEY_STORAGE) || apiKey || '').trim();
+
+      let newActivities = null;
+
+      if (activeApiKey) {
+        try {
+          const prompt = `أنت خبير تربوي في وزارة التربية والتعليم بسلطنة عُمان.
+المعلم يرغب في نماذج أنشطة متمايزة **جديدة ومختلفة كلياً** (إصدار رقم ${activitiesVariationSeed}) لنفس الدرس:
+- الصف: ${grade || 'الأساسي'}
+- المادة: ${subject || 'المادة الدراسية'}
+- عنوان الدرس: ${lessonTitle}
+${relevantBookText ? `\nمقتطف من الكتاب المدرسي:\n${relevantBookText.slice(0, 8000)}` : ''}
+صمم أنشطة جديدة مبتكرة (خرائط مفاهيم، بطاقات تصنيف، مواقف حياتية عمانية، أسئلة استنتاج) لثلاث مستويات:
+1. supportLevel: الطالب دون المتوسط / الضعيف (مع تلميح مساعد).
+2. averageLevel: الطالب المتوسط.
+3. giftedLevel: ذو القدرات العليا.`;
+
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  supportLevel: { type: "STRING" },
+                  averageLevel: { type: "STRING" },
+                  giftedLevel: { type: "STRING" }
+                },
+                required: ["supportLevel", "averageLevel", "giftedLevel"]
+              }
+            }
+          };
+
+          const responseData = await fetchWithExponentialBackoff(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeApiKey}`,
+            { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) },
+            2
+          );
+          const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawText) newActivities = JSON.parse(rawText);
+        } catch (err) {
+          console.warn('Cloud regeneration failed, using local variation templates:', err);
+        }
+      }
+
+      if (!newActivities) {
+        await new Promise(r => setTimeout(r, 450));
+        newActivities = buildAlternativeLocalActivities(grade, subject, lessonTitle, activitiesVariationSeed);
+      }
+
+      const sEl = document.getElementById('activity_support');
+      const aEl = document.getElementById('activity_average');
+      const gEl = document.getElementById('activity_gifted');
+      sEl.value = newActivities.supportLevel;
+      aEl.value = newActivities.averageLevel;
+      gEl.value = newActivities.giftedLevel;
+      [sEl, aEl, gEl].forEach(autoResizeTextarea);
+
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+      playTone(680, 0.14);
+      showToast(`تم توليد مجموعة أنشطة متمايزة جديدة (النموذج #${activitiesVariationSeed + 1}) لدرس "${lessonTitle}"!`, 'success');
+    }
+
+    function buildAlternativeLocalActivities(grade, subject, lessonTitle, seed) {
+      const variants = [
+        {
+          supportLevel: `النشاط التأسيسي (بطاقة الفهم الموجه - نموذج B):\n1) صل كل عبارة في العمود (أ) بما يناسبها في العمود (ب) حول درس «${lessonTitle}»:\n• الفكرة الرئيسة للدرس  --->  (تساعدنا على فهم موضوع ${subject} بوضوح)\n• التطبيق العملي للدرس  --->  (يربط ما تعلمناه بحياتنا اليومية في سلطنة عُمان)\n💡 تلميح مساعد: اقرأ العناوين الفرعية في الكتاب المدرسي قبل الإجابة.\n\n2) اختر الإجابة الصحيحة:\nمن فوائد تعلم درس «${lessonTitle}»: (أ- تنظيم المعرفة وتطبيقها  /  ب- الحفظ دون فهم).`,
+          averageLevel: `النشاط التطبيقي (منظم المعلومات - نموذج B):\n1) أكمل خريطة المفاهيم التالية لدرس «${lessonTitle}» في مادة ${subject || 'المقرر'}:\n• المفهوم الأساسي: ..................................................\n• أهم خصائصه أو عناصره: 1- .......................... 2- ..........................\n• مثال تطبيقي من الكتاب المدرسي: ..................................\n\n2) فسّر بأسلوبك: لماذا يُعدّ فهم خطوات درس «${lessonTitle}» ضرورياً لإتقان الوحدة الدراسية؟`,
+          giftedLevel: `نشاط التحدي والابتكار (سيناريو حل المشكلات - نموذج B):\nفي ضوء دراستك لموضوع «${lessonTitle}» (${grade || 'المرحلة الدراسية'}):\n• افترض أنك تقود فريقاً طلابياً لتصميم مبادرة أو تجربة عملية تطبق مبادئ «${lessonTitle}» في مدرستك أو ولايتك في سلطنة عُمان.\n• اكتب خطة موجزة تتضمن: (هدف المبادرة، خطوات التنفيذ، والصعوبات المتوقعة وكيفية التغلب عليها).`
+        },
+        {
+          supportLevel: `النشاط التأسيسي (خطوة بخطوة - نموذج C):\n1) استخرج من فقرة درس «${lessonTitle}» في الكتاب المدرسي كلمتين مفتاحيتين واكتبهما في الفراغ:\n• الكلمة الأولى: ............................\n• الكلمة الثانية: ............................\n💡 تلميح مساعد: ابحث عن الكلمات المكتوبة بلون مميز أو خط عريض في الدرس.\n\n2) ضع علامة (✓) أو (✗):\n• يمكن تطبيق مفاهيم درس «${lessonTitle}» في مواقف حياتية متعددة. (   )`,
+          averageLevel: `النشاط التطبيقي (التحليل والاستنتاج - نموذج C):\n1) اقرأ الموقف التعليمي المرتبط بدرس «${lessonTitle}» ثم أجب:\n• ما المشكلة أو التساؤل الرئيس الذي يعالجه الدرس؟\n• ما الخطوات العملية التي اتبعتها للوصول إلى الاستنتاج الصحيح؟\n\n2) لخّص في سطرين العلاقة بين درس «${lessonTitle}» والدرس السابق في مادة ${subject || 'المادة'}.`,
+          giftedLevel: `نشاط التفكير الناقد والتقويم (نموذج C):\n• قدّم زميلك تفسيراً غير مكتمل لأحد مفاهيم درس «${lessonTitle}».\n• بصفتك خبيراً صغيراً في الصف: حدد موطن الخلل في التفسير، وقدّم الصياغة العلمية الدقيقة مدعومة بدليل أو مثال من الكتاب المدرسي.`
+        }
+      ];
+      return variants[(seed - 1) % variants.length];
+    }
+
     function copyActivityLevel(levelKey, label) {
       const el = document.getElementById(`activity_${levelKey}`);
       if (!el) return;
@@ -3347,20 +3481,32 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
 
     function copyTextToClipboard(text) {
       try {
+        // Use synchronous execCommand first for maximum compatibility with iOS Safari & mobile webviews
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.fontSize = '16px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) return true;
+
         if (navigator.clipboard && window.isSecureContext) {
           navigator.clipboard.writeText(text);
           return true;
         }
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        return true;
+        return false;
       } catch (e) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text);
+          return true;
+        }
         showToast('تعذر النسخ التلقائي، يرجى التحديد والنسخ يدوياً.', 'error');
         return false;
       }
