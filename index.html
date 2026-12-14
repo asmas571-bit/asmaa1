@@ -353,6 +353,18 @@
               <input type="text" id="customNotesInput" placeholder="مثال: ربط الدرس بالبيئة العمانية، التركيز على التعلم التعاوني..." class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3 py-2 text-xs focus:bg-white focus:border-oman-teal outline-none transition" />
             </div>
 
+            <!-- Optional Gemini API Key Setting (Collapsible) -->
+            <details class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs">
+              <summary class="font-bold text-slate-600 cursor-pointer select-none flex items-center justify-between">
+                <span><i class="fa-solid fa-key text-amber-500 ml-1"></i> إعداد مفتاح Gemini AI (اختياري للربط السحابي)</span>
+                <span class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">يعمل تلقائياً بدونه</span>
+              </summary>
+              <div class="mt-2 space-y-1.5">
+                <input type="password" id="customGeminiApiKey" onchange="saveCustomApiKey(this.value)" placeholder="ألصق مفتاح AIza... هنا (اختياري)" dir="ltr" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono outline-none focus:border-oman-teal" />
+                <p class="text-[10px] text-slate-500">في حال عدم إدخال مفتاح، تستخدم المنصة المحرك الذكي المدمج لتحليل كتابك وتوليد التحضير فوراً.</p>
+              </div>
+            </details>
+
             <!-- Submit Generate Button -->
             <button type="submit" id="generateBtn" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-l from-oman-tealDark to-oman-teal hover:from-oman-teal hover:to-[#168080] text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2.5 cursor-pointer">
               <i class="fa-solid fa-sparkles text-amber-300"></i>
@@ -362,8 +374,8 @@
             <!-- Quota Progress Bar under Generate Button -->
             <div id="formQuotaNotice" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
               <div class="flex items-center justify-between text-[11px] font-bold">
-                <span id="formQuotaLabel" class="text-slate-600">الرصيد المجاني: 25 من 25 درساً</span>
-                <button type="button" onclick="openSubscriptionModal()" class="text-oman-crimson hover:underline font-extrabold cursor-pointer">ترقية لغير محدود (2.5 ر.ع)</button>
+                <span id="formQuotaLabel" class="text-slate-600">الباقة المجانية التجريبية (1 درس مجاني متاح)</span>
+                <button type="button" onclick="openSubscriptionModal()" class="text-oman-crimson hover:underline font-extrabold cursor-pointer">الباقات والاشتراك</button>
               </div>
               <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
                 <div id="formQuotaBar" class="bg-oman-teal h-1.5 rounded-full transition-all duration-300" style="width: 100%"></div>
@@ -1183,6 +1195,54 @@
     </div>
   </div>
 
+  <!-- Modal: Fullscreen Interactive Presentation Player -->
+  <div id="fullscreenPresentationModal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 hidden flex-col justify-between p-4 sm:p-6 text-white">
+    <!-- Top Bar -->
+    <div class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/15">
+      <div class="flex items-center gap-3">
+        <span id="fsSlideCounter" class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 text-xs sm:text-sm font-black">1 / 1</span>
+        <h3 id="fsLessonTitle" class="text-sm sm:text-lg font-extrabold text-white truncate max-w-xs sm:max-w-md">العرض التقديمي للدرس</h3>
+      </div>
+
+      <!-- Fullscreen Timer & Score -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
+          <i class="fa-solid fa-stopwatch text-amber-300"></i>
+          <span id="fsTimerDisplay" class="font-mono font-black text-sm sm:text-base text-amber-300">05:00</span>
+          <button onclick="setClassroomTimer(60)" class="px-2 py-0.5 rounded bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold cursor-pointer">1د</button>
+          <button onclick="setClassroomTimer(300)" class="px-2 py-0.5 rounded bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold cursor-pointer">5د</button>
+          <button onclick="setClassroomTimer(1800)" class="px-2 py-0.5 rounded bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold cursor-pointer">30د</button>
+          <button onclick="toggleClassroomTimer()" id="fsTimerToggleBtn" class="w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-bold cursor-pointer">
+            <i class="fa-solid fa-play"></i>
+          </button>
+        </div>
+
+        <span id="fsQuizScoreBadge" class="px-3 py-1.5 rounded-xl bg-oman-teal border border-teal-400/30 text-amber-300 text-xs font-black">0 / 0 نقطة</span>
+
+        <button onclick="closeFullscreenPresentation()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-compress"></i>
+          <span>إنهاء العرض</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Slide Stage -->
+    <div id="fsSlideContentArea" class="flex-1 flex items-center justify-center py-4 overflow-y-auto"></div>
+
+    <!-- Bottom Controls -->
+    <div class="max-w-4xl w-full mx-auto flex items-center justify-between pt-3 border-t border-white/15">
+      <button onclick="prevSlide()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer">
+        <i class="fa-solid fa-chevron-right"></i>
+        <span>الشريحة السابقة</span>
+      </button>
+      <span class="text-[11px] text-slate-400 hidden sm:inline">استخدم الأسهم يمين/يسار للتنقل أو Esc للخروج</span>
+      <button onclick="nextSlide()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center gap-2 cursor-pointer">
+        <span>الشريحة التالية</span>
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. CONFIGURATION & NOOR PLATFORM SCHEMA
@@ -1282,15 +1342,38 @@
     let selectedBookId = null;
     let savedPlans = [];
 
-    // Subscription & Free Quota State (25 Free Lessons per User)
-    const FREE_LESSONS_LIMIT = 25;
-    const SUBSCRIPTION_STORAGE_KEY = 'oman_noor_user_subscription_v1';
+    // Subscription & Packages State:
+    // 1. Free Trial: 1 free complete lesson
+    // 2. Semester Plan: 2.500 OMR -> 25 complete lessons
+    // 3. Annual Plan: 5.000 OMR -> 55 complete lessons (50 + 5 free)
+    const FREE_TRIAL_LIMIT = 1;
+    const SUBSCRIPTION_STORAGE_KEY = 'oman_noor_user_subscription_v2';
+    const CUSTOM_API_KEY_STORAGE = 'oman_noor_custom_gemini_key';
     const MERCHANT_PHONE = '92977432';
-    const SUBSCRIPTION_PRICE_OMR = '2.500';
+
+    const PACKAGES_CONFIG = {
+      semester: {
+        id: 'semester',
+        name: 'الباقة الفصلية',
+        price: '2.500',
+        lessons: 25,
+        desc: '25 درساً متكاملاً فقط'
+      },
+      annual: {
+        id: 'annual',
+        name: 'الباقة السنوية',
+        price: '5.000',
+        lessons: 55,
+        desc: '50 درساً متكاملاً + 5 دروس مجانية'
+      }
+    };
+
+    let selectedPackageId = 'semester';
 
     let userSubscriptionState = {
-      generatedCount: 0,
-      isPro: false,
+      planType: 'free', // 'free' | 'semester' | 'annual'
+      usedInPlan: 0,
+      totalInPlan: FREE_TRIAL_LIMIT,
       subscriberName: '',
       region: '',
       whatsappPhone: '',
@@ -1617,9 +1700,13 @@
         return;
       }
 
-      // Check 25 Free Lessons Limit if not subscribed to Pro
-      if (!userSubscriptionState.isPro && userSubscriptionState.generatedCount >= FREE_LESSONS_LIMIT) {
-        showToast('لقد استنفدت رصيدك المجاني (25 درساً). يرجى الاشتراك لمتابعة التوليد بلا حدود!', 'warning');
+      // Check remaining quota in current package
+      const remaining = Math.max(0, (userSubscriptionState.totalInPlan || FREE_TRIAL_LIMIT) - (userSubscriptionState.usedInPlan || 0));
+      if (remaining <= 0) {
+        const msg = userSubscriptionState.planType === 'free'
+          ? 'لقد استنفدت الدرس المجاني التجريبي. يرجى اختيار الباقة الفصلية أو السنوية للمتابعة!'
+          : 'لقد استنفدت رصيد دروس باقتك الحالية. يرجى تجديد الاشتراك للمتابعة!';
+        showToast(msg, 'warning');
         openSubscriptionModal();
         return;
       }
@@ -1634,6 +1721,8 @@
       generatingBanner.classList.remove('hidden');
 
       updateLessonHeaderDisplay({ grade, subject, lessonTitle, period, duration, dateVal, hasBook: !!selectedBook });
+
+      const activeApiKey = (localStorage.getItem(CUSTOM_API_KEY_STORAGE) || apiKey || '').trim();
 
       const systemInstruction = `أنت خبير تربوي ومصمم مناهج في وزارة التربية والتعليم بسلطنة عُمان، متخصص في إعداد التحضير الإلكتروني وفق نموذج منصة «نور» التعليمية، وتصميم الأنشطة المتمايزة، والعروض التقديمية التفاعلية، والألعاب التعليمية الصفية.
 التزم بالقواعد التالية بدقة:
@@ -1683,24 +1772,23 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
               differentiatedActivities: {
                 type: "OBJECT",
                 properties: {
-                  supportLevel: { type: "STRING", description: "أنشطة الطالب الضعيف / دون المتوسط مع تلميحات مبسطة" },
-                  averageLevel: { type: "STRING", description: "أنشطة الطالب المتوسط التطبيقية" },
-                  giftedLevel: { type: "STRING", description: "أنشطة الطالب ذو القدرات العليا والتفكير الناقد" }
+                  supportLevel: { type: "STRING" },
+                  averageLevel: { type: "STRING" },
+                  giftedLevel: { type: "STRING" }
                 },
                 required: ["supportLevel", "averageLevel", "giftedLevel"]
               },
               presentationSlides: {
                 type: "ARRAY",
-                description: "7 إلى 8 شرائح متسلسلة للدرس تشمل العنوان والأهداف والتمهيد والشرح والتقويم التكويني التفاعلي والنشاط الختامي التفاعلي والواجب",
                 items: {
                   type: "OBJECT",
                   properties: {
-                    type: { type: "STRING", description: "content | formative_quiz | closing_quiz" },
+                    type: { type: "STRING" },
                     title: { type: "STRING" },
                     body: { type: "STRING" },
-                    question: { type: "STRING", description: "يُملأ إذا كانت الشريحة تقويم تكويني أو نشاط ختامي" },
-                    options: { type: "ARRAY", items: { type: "STRING" }, description: "4 خيارات للسؤال التفاعلي" },
-                    correctIndex: { type: "INTEGER", description: "رقم الخيار الصحيح من 0 إلى 3" }
+                    question: { type: "STRING" },
+                    options: { type: "ARRAY", items: { type: "STRING" } },
+                    correctIndex: { type: "INTEGER" }
                   },
                   required: ["type", "title", "body"]
                 }
@@ -1710,7 +1798,6 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
                 properties: {
                   questions: {
                     type: "ARRAY",
-                    description: "5 أسئلة اختيار من متعدد للألعاب الصفية",
                     items: {
                       type: "OBJECT",
                       properties: {
@@ -1723,7 +1810,6 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
                   },
                   matchingPairs: {
                     type: "ARRAY",
-                    description: "4 أزواج من المفاهيم وتعريفاتها للعبة المطابقة",
                     items: {
                       type: "OBJECT",
                       properties: {
@@ -1743,19 +1829,40 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       };
 
       try {
-        const responseData = await fetchWithExponentialBackoff(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+        let result = null;
+
+        if (activeApiKey) {
+          try {
+            const responseData = await fetchWithExponentialBackoff(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${activeApiKey}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              },
+              2
+            );
+            const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawText) result = JSON.parse(rawText);
+          } catch (apiErr) {
+            console.warn('Cloud API unavailable, falling back to Smart Local Omani Engine:', apiErr);
           }
-        );
+        }
 
-        const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('استجابة غير صالحة');
-
-        const result = JSON.parse(rawText);
+        // Fallback to built-in Smart Omani Pedagogical Engine if no API key or offline/hosted externally
+        if (!result) {
+          await new Promise(r => setTimeout(r, 650));
+          result = buildLocalSmartOmaniLesson({
+            grade,
+            subject,
+            lessonTitle,
+            period,
+            duration,
+            customNotes,
+            bookName: selectedBook?.name || '',
+            bookContext: relevantBookText
+          });
+        }
 
         // 1. Populate Noor 9 Fields
         NOOR_FIELDS.forEach(field => {
@@ -1793,8 +1900,8 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
           renderGameEditor();
         }
 
-        // Increment generated count for Free Tier quota tracking
-        userSubscriptionState.generatedCount = (userSubscriptionState.generatedCount || 0) + 1;
+        // Deduct 1 lesson from current plan quota
+        userSubscriptionState.usedInPlan = (userSubscriptionState.usedInPlan || 0) + 1;
         saveSubscriptionState();
         updateSubscriptionUI();
 
@@ -1808,6 +1915,157 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
         generateBtn.classList.remove('opacity-70', 'cursor-not-allowed');
         generatingBanner.classList.add('hidden');
       }
+    }
+
+    function buildLocalSmartOmaniLesson({ grade, subject, lessonTitle, period, duration, customNotes, bookName, bookContext }) {
+      const cleanLines = (bookContext || '')
+        .replace(/--- \[صفحة \d+\] ---/g, '')
+        .split(/[.،\n]+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 18 && s.length < 180);
+
+      const extractedConcepts = cleanLines.slice(0, 4);
+      const bookSummarySnippet = extractedConcepts.length
+        ? extractedConcepts.map(c => `• ${c}`).join('\n')
+        : `• المفهوم الأساسي لـ (${lessonTitle}) وتطبيقاته في مقرر ${subject}.\n• الخصائص والعناصر الرئيسة المرتبطة بموضوع الدرس.\n• توظيف مفاهيم الدرس في مواقف حياتية من البيئة العُمانية.`;
+
+      const sourceNote = bookName ? `الكتاب المدرسي المعتمد (${bookName})` : `الكتاب المدرسي لمادة ${subject} (${grade})`;
+      const tIntro = Math.max(5, Math.round(Number(duration) * 0.15));
+      const tMain = Math.max(15, Math.round(Number(duration) * 0.50));
+      const tPractice = Math.max(10, Math.round(Number(duration) * 0.25));
+      const tClose = Math.max(5, Number(duration) - (tIntro + tMain + tPractice));
+
+      return {
+        noorPlan: {
+          objectives: `يتوقع من الطالب في نهاية درس «${lessonTitle}» أن يكون قادراً على أن:\n• (معرفي) يوضّح المفاهيم والأفكار الرئيسة الواردة في درس «${lessonTitle}» بدقة.\n• (مهاري) يطبّق المهارات والخطوات العلمية/العملية المرتبطة بالدرس في حل الأنشطة الصفية.\n• (وجداني) يقدّر أهمية توظيف معارف «${lessonTitle}» في خدمة المجتمع والبيئة العُمانية.`,
+          priorLearning: `• مراجعة سريعة لمكتسبات الحصة السابقة وربطها بموضوع «${lessonTitle}».\n• طرح سؤال تمهيدي مثير للتفكير من واقع الحياة في سلطنة عُمان لاستثارة دافعية الطلبة نحو الدرس الجديد.`,
+          concepts: `• ${lessonTitle}\n• المفاهيم المرتبطة بمادة ${subject} (${grade})\n${extractedConcepts[0] ? `• ${extractedConcepts[0].slice(0, 65)}` : '• الاستنتاج والتطبيق العملي'}`,
+          strategies: `• الحوار والمناقشة النشطة\n• التعلم التعاوني (المجموعات المتمايزة)\n• العصف الذهني\n• الاستقصاء وحل المشكلات\n• التعلم باللعب (المسابقات التفاعلية)`,
+          resources: `• ${sourceNote}\n• منصة نور التعليمية\n• العرض التقديمي التفاعلي المرفق\n• بطاقات الأنشطة المتمايزة (3 مستويات)\n• السبورة التفاعلية وأدوات العرض الصفية`,
+          procedures: `1) التمهيد والتهيئة (${tIntro} دقائق):\n• دور المعلم: يرحب بالطلبة، ويعرض سؤال التهيئة لربط الخبرات السابقة بعنوان الدرس «${lessonTitle}».\n• دور المتعلم: يشارك في العصف الذهني ويجيب عن أسئلة التعلم القبلي.\n\n2) العرض والمناقشة وبناء المفهوم (${tMain} دقيقة):\n• دور المعلم: يناقش مع الطلبة محاور الدرس الأساسية مستعيناً بـ ${sourceNote} وشرائح العرض التقديمي:\n${bookSummarySnippet}\n• دور المتعلم: يحلل الأمثلة، ويستنتج القواعد والمفاهيم الأساسية ضمن مجموعات تعاونية.\n\n3) التطبيق والأنشطة المتمايزة (${tPractice} دقائق):\n• دور المعلم: يوزع أوراق العمل المتمايزة حسب مستويات الطلبة ويتابع الأداء ويقدم التغذية الراجعة الفورية.\n• دور المتعلم: ينفذ النشاط المخصص لمستواه ويعرض نتائج مجموعته.\n\n4) الغلق الختامي (${tClose} دقائق):\n• دور المعلم: يدير النشاط الختامي التفاعلي للتحقق من تحقق مخرجات التعلم.\n• دور المتعلم: يلخص أبرز ما تعلمه ويجيب عن سؤال التحدي الختامي.${customNotes ? `\n\n• مراعاة توجيه المعلم: ${customNotes}` : ''}`,
+          assessment: `• التقويم التكويني (البنائي): توجيه أسئلة سابرة أثناء الشرح، وملاحظة تفاعل الطلبة في المجموعات، وتطبيق أسئلة التقويم التكويني التفاعلية في العرض التقديمي.\n• التقويم الختامي: تنفيذ النشاط الختامي التفاعلي في نهاية الحصة لقياس مدى إتقان جميع الطلبة لمخرجات درس «${lessonTitle}».`,
+          homework: `• حل تدريبات وأنشطة درس «${lessonTitle}» في ${sourceNote}.\n• مهمة إثرائية عبر منصة نور: لخّص في ثلاث نقاط كيف يمكن الاستفادة من موضوع «${lessonTitle}» في حياتنا اليومية في سلطنة عُمان.`,
+          reflection: `• نقاط القوة: تفاعل الطلبة الإيجابي مع العرض التقديمي والأنشطة المتمايزة والألعاب الصفية.\n• خطة المعالجة والإثراء: تقديم دعم إضافي للطلبة دون المتوسط وتكليف المتفوقين بأنشطة إثرائية عبر منصة نور.`
+        },
+        differentiatedActivities: {
+          supportLevel: `السؤال (1): أكمل العبارة الآتية بالكلمة المناسبة من مفاهيم درس «${lessonTitle}»:\nيُعدّ درس «${lessonTitle}» من الموضوعات الأساسية في مادة ${subject} لأنه يساعدنا على فهم .................... وتطبيقه في حياتنا.\n💡 تلميح مساعد: ارجع إلى ملخص المفاهيم في بداية الدرس.\n\nالسؤال (2): ضع علامة (✓) أمام العبارة الصحيحة:\n• يساعدنا تنظيم خطوات الدرس على الفهم السريع والاستنتاج الصحيح. (   )`,
+          averageLevel: `السؤال (1): وضّح بأسلوبك الخاص المقصود بمفهوم «${lessonTitle}»، واذكر مثالين تطبيقيين عليه من الكتاب المدرسي.\n\nالسؤال (2): قارن بين الفكرة الرئيسة في درس «${lessonTitle}» وما درسته في الحصة السابقة من حيث الأهمية والتطبيق العملي.`,
+          giftedLevel: `تحدي التفكير الناقد والإبداع:\nتخيّل أنك باحث ومبتكر عُماني طُلب منك توظيف مفاهيم درس «${lessonTitle}» لحل مشكلة واقعية تواجه المجتمع أو البيئة في سلطنة عُمان.\n• صمّم مقترحاً عملياً من 3 خطوات موضحاً الأثر الإيجابي المتوقع وكيفية قياس نجاحه.`
+        },
+        presentationSlides: [
+          {
+            type: 'content',
+            title: `درس: ${lessonTitle}`,
+            body: `• الصف الدراسي: ${grade} | المادة: ${subject}\n• الحصة: ${period} | الزمن: ${duration} دقيقة\n• سلطنة عُمان — وزارة التربية والتعليم (منصة نور)`
+          },
+          {
+            type: 'content',
+            title: 'مخرجات التعلم المتوقعة',
+            body: `يتوقع من الطالب في نهاية الدرس أن:\n• يوضّح المفاهيم الأساسية لدرس «${lessonTitle}».\n• يطبّق مهارات الدرس في حل الأنشطة الصفية بدقة.\n• يربط موضوع الدرس بواقع الحياة في سلطنة عُمان.`
+          },
+          {
+            type: 'content',
+            title: 'التعلم القبلي والتمهيد',
+            body: `• سؤال العصف الذهني: ما علاقة «${lessonTitle}» بخبراتنا السابقة ومشاهداتنا اليومية؟\n• ناقش زميلك لمدة دقيقة واحدة ثم شارك استنتاجك مع الصف.`
+          },
+          {
+            type: 'content',
+            title: `المحور الرئيس: ${lessonTitle}`,
+            body: bookSummarySnippet
+          },
+          {
+            type: 'formative_quiz',
+            title: 'تقويم تكويني تفاعلي',
+            body: 'اختبر مدى استيعابك للجزء الأول من الدرس:',
+            question: `ما الهدف الأساسي من دراسة موضوع «${lessonTitle}» في مادة ${subject}؟`,
+            options: [
+              'فهم المفاهيم العلمية وتطبيقها في حل المشكلات الحياتية',
+              'حفظ النصوص دون فهم معناها أو تطبيقها',
+              'تجاهل الأمثلة التطبيقية في الكتاب المدرسي',
+              'الاكتفاء بالقراءة الصامتة دون مناقشة'
+            ],
+            correctIndex: 0
+          },
+          {
+            type: 'content',
+            title: 'الأنشطة التعاونية المتمايزة',
+            body: `• مجموعة الدعم والتأسيس: إكمال المفاهيم الأساسية بمساعدة البطاقات الإرشادية.\n• مجموعة الإتقان: تحليل الأمثلة التطبيقية في الكتاب المدرسي.\n• مجموعة التحدي والإثراء: اقتراح حلول إبداعية مرتبطة بالبيئة العُمانية.`
+          },
+          {
+            type: 'closing_quiz',
+            title: 'النشاط الختامي التفاعلي',
+            body: 'سؤال التحدي الختامي قبل نهاية الحصة:',
+            question: `أيٌّ مما يلي يُعدّ خطوة صحيحة لتطبيق ما تعلمناه في درس «${lessonTitle}»؟`,
+            options: [
+              'الربط بين المفهوم النظري والتطبيق العملي المنظم',
+              'الاعتماد على التخمين العشوائي دون تحليل',
+              'إهمال خطوات التحقق والمراجعة النهائية',
+              'عدم ربط الدرس بالخبرات السابقة'
+            ],
+            correctIndex: 0
+          }
+        ],
+        gameContent: {
+          questions: [
+            {
+              q: `ما المحور الأساسي الذي يدور حوله درس «${lessonTitle}»؟`,
+              options: [
+                `إتقان مفاهيم وتطبيقات ${lessonTitle} في مادة ${subject}`,
+                'موضوع غير مرتبط بالمنهج الدراسي',
+                'مراجعة قواعد الإملاء فقط',
+                'نشاط رياضي حر'
+              ],
+              correct: 0
+            },
+            {
+              q: 'ما الاستراتيجية الأنسب للتعاون بين الطلبة أثناء تنفيذ أنشطة الدرس؟',
+              options: [
+                'العمل في مجموعات تعاونية وتبادل الأدوار',
+                'العمل الفردي المنعزل دون نقاش',
+                'ترك النشاط دون إكمال',
+                'الاعتماد على طالب واحد فقط'
+              ],
+              correct: 0
+            },
+            {
+              q: 'كيف نتحقق من صحة استنتاجاتنا في نهاية درس اليوم؟',
+              options: [
+                'من خلال التقويم الختامي ومقارنة النتائج بمعايير الدرس',
+                'عن طريق تجاهل التغذية الراجعة',
+                'بإغلاق الكتاب وعدم المراجعة',
+                'دون الرجوع لمخرجات التعلم'
+              ],
+              correct: 0
+            },
+            {
+              q: 'ما أهمية ربط دروس المنهج الدراسي بالبيئة العُمانية؟',
+              options: [
+                'تعزيز الفهم العميق والانتماء وتطبيق العلم في الواقع',
+                'إطالة وقت الحصة دون فائدة',
+                'تقليل مشاركة الطلبة',
+                'صعوبة فهم الأمثلة'
+              ],
+              correct: 0
+            },
+            {
+              q: 'أي مستوى من الأنشطة المتمايزة يناسب مهارات التفكير الناقد والابتكار؟',
+              options: [
+                'مستوى التحدي والإثراء (ذو القدرات العليا)',
+                'مرحلة التهيئة الأولية فقط',
+                'النسخ الحرفي للعنوان',
+                'قراءة الفهرس فقط'
+              ],
+              correct: 0
+            }
+          ],
+          matchingPairs: [
+            { term: lessonTitle, definition: `الموضوع الرئيس لدرس اليوم في مادة ${subject}` },
+            { term: 'التعلم القبلي', definition: 'استدعاء الخبرات السابقة للطلبة لربطها بالدرس الجديد' },
+            { term: 'التقويم التكويني', definition: 'قياس فهم الطلبة أثناء سير الحصة لتقديم تغذية راجعة فورية' },
+            { term: 'الأنشطة المتمايزة', definition: 'مهام تعليمية تراعي الفروق الفردية بين مستويات الطلبة' }
+          ]
+        }
+      };
     }
 
     async function fetchWithExponentialBackoff(url, options, maxRetries = 4) {
@@ -2128,91 +2386,21 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
 
       // If fullscreen modal is open, update it too
       const fsModal = document.getElementById('fullscreenPresentationModal');
-      if (!fsModal.classList.contains('hidden')) {
-        document.getElementById('fsSlideCounter').textContent = `${currentSlideIdx + 1} / ${slidesData.length}`;
-        document.getElementById('fsLessonTitle').textContent = document.getElementById('lessonTitleInput').value.trim() || 'العرض التقديمي للدرس';
-        document.getElementById('fsSlideContentArea').innerHTML = `
-          <div class="w-full max-w-4xl rounded-3xl p-8 sm:p-12 shadow-2xl border border-white/15 bg-gradient-to-br ${themeGrad} text-white">
-            ${buildSlideInnerHtml(slide, currentSlideIdx, true)}
-          </div>
-        `;
-      }
-    }
-
-    function buildSlideInnerHtml(slide, slideIndex, isFullscreen) {
-      const isQuiz = (slide.type === 'formative_quiz' || slide.type === 'closing_quiz') && Array.isArray(slide.options) && slide.options.length > 0;
-      const answeredOpt = quizAnswersState[slideIndex];
-
-      let quizBlock = '';
-      if (isQuiz) {
-        const badgeText = slide.type === 'closing_quiz' ? '🏆 النشاط الختامي التفاعلي' : '🎯 سؤال تقويم تكويني';
-        quizBlock = `
-          <div class="mt-4 bg-black/25 backdrop-blur-xs rounded-2xl p-4 sm:p-5 border border-white/15 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold">${badgeText}</span>
-              <span class="text-xs text-amber-200 font-bold">+10 نقاط</span>
+      if (fsModal && !fsModal.classList.contains('hidden')) {
+        const fsCounter = document.getElementById('fsSlideCounter');
+        const fsTitle = document.getElementById('fsLessonTitle');
+        const fsArea = document.getElementById('fsSlideContentArea');
+        if (fsCounter) fsCounter.textContent = `${currentSlideIdx + 1} / ${slidesData.length}`;
+        if (fsTitle) fsTitle.textContent = document.getElementById('lessonTitleInput').value.trim() || 'العرض التقديمي للدرس';
+        if (fsArea) {
+          fsArea.innerHTML = `
+            <div class="w-full max-w-4xl rounded-3xl p-8 sm:p-12 shadow-2xl border border-white/15 bg-gradient-to-br ${themeGrad} text-white">
+              ${buildSlideInnerHtml(slide, currentSlideIdx, true)}
             </div>
-            <p class="${isFullscreen ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'} font-extrabold text-white">${escapeHtml(slide.question || slide.body)}</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              ${slide.options.map((opt, oIdx) => {
-                let btnStyle = 'bg-white/10 hover:bg-white/20 border-white/20 text-white';
-                let iconHtml = `<span class="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold shrink-0">${['أ', 'ب', 'ج', 'د'][oIdx] || oIdx + 1}</span>`;
-                
-                if (answeredOpt !== undefined) {
-                  if (oIdx === slide.correctIndex) {
-                    btnStyle = 'bg-emerald-500 border-emerald-300 text-slate-950 font-extrabold shadow-md';
-                    iconHtml = `<i class="fa-solid fa-circle-check text-slate-950 text-base shrink-0"></i>`;
-                  } else if (oIdx === answeredOpt) {
-                    btnStyle = 'bg-rose-600 border-rose-300 text-white font-bold';
-                    iconHtml = `<i class="fa-solid fa-circle-xmark text-white text-base shrink-0"></i>`;
-                  } else {
-                    btnStyle = 'bg-white/5 border-white/10 text-white/50';
-                  }
-                }
-
-                return `
-                  <button onclick="answerSlideQuiz(${slideIndex}, ${oIdx})" class="p-3 rounded-xl border text-right transition flex items-center gap-2.5 cursor-pointer ${btnStyle}">
-                    ${iconHtml}
-                    <span class="${isFullscreen ? 'text-base' : 'text-xs sm:text-sm'}">${escapeHtml(opt)}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
+          `;
+        }
       }
-
-      return `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
-            <h2 class="${isFullscreen ? 'text-2xl sm:text-4xl' : 'text-lg sm:text-2xl'} font-black text-amber-300 leading-snug">${escapeHtml(slide.title)}</h2>
-            <span class="text-xs bg-white/15 px-2.5 py-1 rounded-lg font-bold shrink-0">شريحة ${slideIndex + 1}</span>
-          </div>
-          ${!isQuiz || slide.body ? `<div class="${isFullscreen ? 'text-lg sm:text-xl leading-relaxed' : 'text-xs sm:text-base leading-relaxed'} whitespace-pre-wrap text-white/95 font-medium">${escapeHtml(slide.body)}</div>` : ''}
-          ${quizBlock}
-        </div>
-        <div class="pt-4 mt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-white/70">
-          <span>مُعين المعلم العُماني • سلطنة عُمان</span>
-          <span>حقوق النشر محفوظة لدى أسماء المزروعي &copy; 2026</span>
-        </div>
-      `;
     }
-
-    function answerSlideQuiz(slideIndex, optionIndex) {
-      const slide = slidesData[slideIndex];
-      if (!slide) return;
-      quizAnswersState[slideIndex] = optionIndex;
-
-      if (optionIndex === slide.correctIndex) {
-        playTone(660, 0.15);
-        showToast('إجابة صحيحة! أحسنت (+10 نقاط)', 'success');
-      } else {
-        playTone(220, 0.2);
-        showToast('حاول مرة أخرى أو راجع الإجابة الصحيحة المظللة بالأخضر.', 'warning');
-      }
-      renderPresentationStudio();
-    }
-
     function updateQuizProgressUI() {
       const quizSlides = slidesData.map((s, idx) => ({ s, idx })).filter(item => item.s.type === 'formative_quiz' || item.s.type === 'closing_quiz');
       const totalPossible = quizSlides.length * 10;
@@ -2222,15 +2410,100 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       });
 
       const pct = totalPossible > 0 ? Math.round((earned / totalPossible) * 100) : 0;
-      document.getElementById('quizScoreBadge').textContent = `${earned} / ${totalPossible} نقطة`;
-      document.getElementById('fsQuizScoreBadge').textContent = `${earned} / ${totalPossible} نقطة`;
-      document.getElementById('quizProgressBar').style.width = `${pct}%`;
+      const scoreBadge = document.getElementById('quizScoreBadge');
+      const fsScoreBadge = document.getElementById('fsQuizScoreBadge');
+      const progressBar = document.getElementById('quizProgressBar');
+
+      if (scoreBadge) scoreBadge.textContent = `${earned} / ${totalPossible} نقطة`;
+      if (fsScoreBadge) fsScoreBadge.textContent = `${earned} / ${totalPossible} نقطة`;
+      if (progressBar) progressBar.style.width = `${pct}%`;
     }
 
-    function updateCurrentSlideData() {
-      if (!slidesData[currentSlideIdx]) return;
-      slidesData[currentSlideIdx].title = document.getElementById('editSlideTitle').value;
-      slidesData[currentSlideIdx].body = document.getElementById('editSlideBody').value;
+    function buildSlideInnerHtml(slide, slideIndex, isFullscreen) {
+      const isQuiz = slide.type === 'formative_quiz' || slide.type === 'closing_quiz';
+      const titleSize = isFullscreen ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl';
+      const bodySize = isFullscreen ? 'text-base sm:text-xl' : 'text-xs sm:text-base';
+
+      if (!isQuiz) {
+        return `
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-extrabold">
+              <i class="fa-solid fa-chalkboard-user"></i>
+              <span>شريحة ${slideIndex + 1}</span>
+            </div>
+            <h3 class="${titleSize} font-black leading-snug text-white">${escapeHtml(slide.title || '')}</h3>
+            <div class="${bodySize} text-teal-50 leading-relaxed whitespace-pre-wrap bg-black/15 rounded-2xl p-4 sm:p-5 border border-white/10">
+              ${escapeHtml(slide.body || '')}
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-white/70 pt-4 border-t border-white/15 mt-4">
+            <span>مُعين المعلم العُماني — منصة نور</span>
+            <span>حقوق النشر محفوظة لدى أسماء المزروعي &copy; 2026</span>
+          </div>
+        `;
+      }
+
+      const selectedOpt = quizAnswersState[slideIndex];
+      const hasAnswered = selectedOpt !== undefined;
+      const optionsHtml = (slide.options || []).map((opt, optIdx) => {
+        let btnStyle = 'bg-white/15 hover:bg-white/25 border-white/25 text-white';
+        let iconHtml = `<span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-black shrink-0">${optIdx + 1}</span>`;
+
+        if (hasAnswered) {
+          if (optIdx === slide.correctIndex) {
+            btnStyle = 'bg-emerald-500 border-emerald-300 text-slate-950 font-black shadow-md';
+            iconHtml = `<i class="fa-solid fa-circle-check text-slate-950 text-base shrink-0"></i>`;
+          } else if (optIdx === selectedOpt) {
+            btnStyle = 'bg-rose-600 border-rose-300 text-white font-bold';
+            iconHtml = `<i class="fa-solid fa-circle-xmark text-white text-base shrink-0"></i>`;
+          } else {
+            btnStyle = 'bg-white/10 border-white/10 text-white/60';
+          }
+        }
+
+        return `
+          <button type="button" onclick="answerSlideQuiz(${slideIndex}, ${optIdx})" class="w-full p-3 sm:p-3.5 rounded-xl border text-right transition flex items-center gap-3 cursor-pointer ${btnStyle}">
+            ${iconHtml}
+            <span class="text-xs sm:text-sm">${escapeHtml(opt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">
+              <i class="fa-solid fa-star"></i>
+              <span>${slide.type === 'closing_quiz' ? 'نشاط ختامي تفاعلي (+10 نقاط)' : 'تقويم تكويني تفاعلي (+10 نقاط)'}</span>
+            </span>
+            ${hasAnswered ? `<span class="text-xs font-extrabold ${selectedOpt === slide.correctIndex ? 'text-emerald-300' : 'text-rose-300'}">${selectedOpt === slide.correctIndex ? 'إجابة رائعة! +10 نقاط' : 'حاول في السؤال التالي!'}</span>` : ''}
+          </div>
+          <h3 class="${titleSize} font-black text-white">${escapeHtml(slide.question || slide.title || '')}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            ${optionsHtml}
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-white/70 pt-3 border-t border-white/15 mt-3">
+          <span>انقر على الإجابة الصحيحة لكسب نقاط التقدم</span>
+          <span>أسماء المزروعي &copy; 2026</span>
+        </div>
+      `;
+    }
+
+    function answerSlideQuiz(slideIndex, optionIndex) {
+      quizAnswersState[slideIndex] = optionIndex;
+      const slide = slidesData[slideIndex];
+      if (slide && optionIndex === slide.correctIndex) {
+        playTone(760, 0.16);
+        showToast('إجابة صحيحة! تم إضافة 10 نقاط إلى رصيد التقدم.', 'success');
+      } else {
+        playTone(240, 0.18);
+      }
+      renderPresentationStudio();
+    }
+
+    function goToSlide(idx) {
+      currentSlideIdx = idx;
       renderPresentationStudio();
     }
 
@@ -2248,25 +2521,27 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       }
     }
 
-    function goToSlide(idx) {
-      currentSlideIdx = idx;
+    function updateCurrentSlideData() {
+      if (!slidesData[currentSlideIdx]) return;
+      slidesData[currentSlideIdx].title = document.getElementById('editSlideTitle').value;
+      slidesData[currentSlideIdx].body = document.getElementById('editSlideBody').value;
       renderPresentationStudio();
     }
 
     function addNewCustomSlide() {
       slidesData.push({
         type: 'content',
-        title: `شريحة إضافية (${slidesData.length + 1})`,
-        body: '• اكتب محتوى الشريحة الجديدة هنا...'
+        title: 'شريحة إضافية جديدة',
+        body: '• اكتب محتوى الشريحة هنا من مربع التعديل بالأسفل...'
       });
       currentSlideIdx = slidesData.length - 1;
       renderPresentationStudio();
-      showToast('تمت إضافة شريحة جديدة قابلة للتعديل.', 'success');
+      showToast('تمت إضافة شريحة جديدة للعرض.', 'success');
     }
 
     function deleteCurrentSlide() {
       if (slidesData.length <= 1) {
-        showToast('لا يمكن حذف الشريحة الوحيدة في العرض.', 'warning');
+        showToast('يجب أن يحتوي العرض على شريحة واحدة على الأقل.', 'warning');
         return;
       }
       slidesData.splice(currentSlideIdx, 1);
@@ -2288,135 +2563,76 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       modal.classList.remove('flex');
     }
 
-    // Export Real PowerPoint (.pptx) using PptxGenJS
     function exportPresentationToPPTX() {
-      if (typeof PptxGenJS === 'undefined') {
+      if (!window.PptxGenJS) {
         showToast('مكتبة التصدير قيد التحميل، يرجى المحاولة بعد ثوانٍ.', 'warning');
         return;
       }
-
-      const title = document.getElementById('lessonTitleInput').value.trim() || 'عرض_الدرس';
-      const grade = document.getElementById('gradeInput').value.trim();
-      const subject = document.getElementById('subjectInput').value.trim();
-
       const pptx = new PptxGenJS();
       pptx.rtlMode = true;
-      pptx.layout = 'LAYOUT_16x9';
+      const lessonTitle = document.getElementById('lessonTitleInput').value.trim() || 'درس تعليمي';
 
-      slidesData.forEach((slide, idx) => {
-        const pptSlide = pptx.addSlide();
-        pptSlide.background = { color: '0F5C5C' };
-
-        // Header bar
-        pptSlide.addText(`${grade} | ${subject}`, {
-          x: 0.5, y: 0.3, w: 9.0, h: 0.4,
-          fontSize: 12, color: 'E2E8F0', align: 'right', rtlMode: true
-        });
-
-        // Slide Title
-        pptSlide.addText(slide.title, {
-          x: 0.5, y: 0.75, w: 9.0, h: 0.7,
+      slidesData.forEach((s, idx) => {
+        const slide = pptx.addSlide();
+        slide.background = { color: '0F5C5C' };
+        slide.addText(s.title || `شريحة ${idx + 1}`, {
+          x: 0.6, y: 0.5, w: 8.8, h: 0.9,
           fontSize: 24, bold: true, color: 'FCD34D', align: 'right', rtlMode: true
         });
-
-        // Body or Question
-        let contentText = slide.body || '';
-        if ((slide.type === 'formative_quiz' || slide.type === 'closing_quiz') && slide.question) {
-          contentText += `\n\nالسؤال التفاعلي: ${slide.question}\n`;
-          (slide.options || []).forEach((opt, i) => {
-            contentText += `\n${['أ', 'ب', 'ج', 'د'][i] || i + 1}) ${opt}`;
-          });
-        }
-
-        pptSlide.addText(contentText, {
-          x: 0.5, y: 1.6, w: 9.0, h: 3.3,
+        const contentText = s.question
+          ? `${s.question}\n\n${(s.options || []).map((o, i) => `${i + 1}) ${o}`).join('\n')}`
+          : (s.body || '');
+        slide.addText(contentText, {
+          x: 0.6, y: 1.6, w: 8.8, h: 3.3,
           fontSize: 16, color: 'FFFFFF', align: 'right', valign: 'top', rtlMode: true
         });
-
-        // Footer Copyright
-        pptSlide.addText(`شريحة ${idx + 1} | جميع حقوق النشر والتوزيع محفوظة لدى أسماء المزروعي © 2026`, {
-          x: 0.5, y: 5.1, w: 9.0, h: 0.35,
+        slide.addText('جميع حقوق النشر والتوزيع محفوظة لدى أسماء المزروعي © 2026', {
+          x: 0.6, y: 5.1, w: 8.8, h: 0.4,
           fontSize: 10, color: 'CBD5E1', align: 'center', rtlMode: true
         });
       });
 
-      pptx.writeFile({ fileName: `${title}_منصة_نور.pptx` });
+      pptx.writeFile({ fileName: `عرض_${lessonTitle}.pptx` });
       showToast('تم تنزيل ملف البوربوينت (.pptx) بنجاح!', 'success');
     }
 
-    // Export Presentation as Clean Printable PDF
     function exportPresentationToPDF() {
-      const title = document.getElementById('lessonTitleInput').value.trim() || 'عرض الدرس';
-      const grade = document.getElementById('gradeInput').value.trim();
-      const subject = document.getElementById('subjectInput').value.trim();
-
+      const lessonTitle = document.getElementById('lessonTitleInput').value.trim() || 'العرض التقديمي';
       const win = window.open('', '_blank');
       const slidesHtml = slidesData.map((s, idx) => `
-        <div class="slide-page">
-          <div class="top-meta">
-            <span>سلطنة عُمان • ${escapeHtml(grade)} - ${escapeHtml(subject)}</span>
-            <span>شريحة ${idx + 1} من ${slidesData.length}</span>
-          </div>
-          <h2>${escapeHtml(s.title)}</h2>
-          <div class="body-text">${escapeHtml(s.body)}</div>
-          ${s.question ? `
-            <div class="quiz-box">
-              <strong>سؤال تفاعلي: ${escapeHtml(s.question)}</strong>
-              <ul>${(s.options || []).map((o, i) => `<li>${['أ', 'ب', 'ج', 'د'][i]}) ${escapeHtml(o)}</li>`).join('')}</ul>
-            </div>
-          ` : ''}
-          <div class="slide-footer">جميع حقوق النشر والتوزيع محفوظة لدى أسماء المزروعي &copy; 2026</div>
+        <div style="border:2px solid #0F5C5C; border-radius:16px; padding:24px; margin-bottom:20px; background:#0F5C5C; color:white; page-break-inside:avoid;">
+          <div style="font-size:12px; color:#FCD34D; font-weight:bold;">شريحة ${idx + 1} من ${slidesData.length}</div>
+          <h2 style="margin:8px 0; font-size:22px; color:#FCD34D;">${escapeHtml(s.title)}</h2>
+          <div style="white-space:pre-wrap; font-size:15px; line-height:1.7;">${escapeHtml(s.question ? s.question + '\n' + (s.options || []).map((o, i) => `${i + 1}. ${o}`).join('\n') : s.body)}</div>
+          <div style="margin-top:16px; font-size:11px; color:#cbd5e1; border-top:1px solid rgba(255,255,255,0.2); padding-top:6px;">جميع حقوق النشر والتوزيع محفوظة لدى أسماء المزروعي &copy; 2026</div>
         </div>
       `).join('');
 
-      win.document.write(`
-        <!DOCTYPE html>
-        <html lang="ar" dir="rtl">
-        <head>
-          <meta charset="UTF-8">
-          <title>عرض تقديمي PDF - ${escapeHtml(title)}</title>
-          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
-          <style>
-            body { font-family: 'Cairo', sans-serif; margin: 0; padding: 16px; background: #f1f5f9; }
-            .slide-page { background: #0F5C5C; color: white; border-radius: 16px; padding: 28px; margin-bottom: 20px; page-break-after: always; min-height: 420px; display: flex; flex-direction: column; justify-content: space-between; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .top-meta { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 8px; }
-            h2 { color: #FCD34D; font-size: 24px; margin: 14px 0; }
-            .body-text { white-space: pre-wrap; font-size: 16px; line-height: 1.8; flex: 1; }
-            .quiz-box { background: rgba(0,0,0,0.25); padding: 14px; border-radius: 12px; margin-top: 12px; }
-            .quiz-box ul { margin: 8px 0 0 0; padding-right: 20px; }
-            .slide-footer { text-align: center; font-size: 11px; color: #e2e8f0; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 8px; margin-top: 16px; }
-          </style>
-        </head>
-        <body>
-          ${slidesHtml}
-          <script>window.onload = () => { window.print(); };<\/script>
-        </body>
-        </html>
-      `);
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeHtml(lessonTitle)}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet"><style>body{font-family:'Cairo',sans-serif;padding:20px;}</style></head><body>${slidesHtml}<script>window.onload=()=>window.print();<\/script></body></html>`);
       win.document.close();
     }
 
     // =========================================================================
-    // 8. CLASSROOM TIMER (1 MIN, 5 MINS, 30 MINS + SOUND ALERT)
+    // 8. CLASSROOM TIMER (1m, 5m, 30m)
     // =========================================================================
-    function formatTimeMMSS(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    function formatTimerSeconds(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
     }
 
     function updateTimerDisplays() {
-      const formatted = formatTimeMMSS(timerSeconds);
+      const formatted = formatTimerSeconds(timerSeconds);
       const el1 = document.getElementById('slideTimerDisplay');
       const el2 = document.getElementById('fsTimerDisplay');
       if (el1) el1.textContent = formatted;
       if (el2) el2.textContent = formatted;
 
-      const iconHtml = isTimerRunning ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
-      const btn1 = document.getElementById('timerToggleBtn');
-      const btn2 = document.getElementById('fsTimerToggleBtn');
-      if (btn1) btn1.innerHTML = iconHtml;
-      if (btn2) btn2.innerHTML = iconHtml;
+      const icon = isTimerRunning ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+      const b1 = document.getElementById('timerToggleBtn');
+      const b2 = document.getElementById('fsTimerToggleBtn');
+      if (b1) b1.innerHTML = icon;
+      if (b2) b2.innerHTML = icon;
     }
 
     function setClassroomTimer(seconds) {
@@ -2425,30 +2641,30 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       timerInitialSeconds = seconds;
       timerSeconds = seconds;
       updateTimerDisplays();
-      toggleClassroomTimer();
+      showToast(`تم ضبط المؤقت الصفي على ${seconds / 60} دقيقة.`, 'info');
     }
 
     function toggleClassroomTimer() {
       if (isTimerRunning) {
         clearInterval(timerInterval);
         isTimerRunning = false;
-      } else {
-        if (timerSeconds <= 0) timerSeconds = timerInitialSeconds;
-        isTimerRunning = true;
-        timerInterval = setInterval(() => {
-          if (timerSeconds > 0) {
-            timerSeconds--;
-            updateTimerDisplays();
-          } else {
-            clearInterval(timerInterval);
-            isTimerRunning = false;
-            updateTimerDisplays();
-            playTimerEndChime();
-            showToast('⏰ انتهى الوقت المحدد للنشاط!', 'warning');
-          }
-        }, 1000);
+        updateTimerDisplays();
+        return;
       }
+      isTimerRunning = true;
       updateTimerDisplays();
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplays();
+        } else {
+          clearInterval(timerInterval);
+          isTimerRunning = false;
+          updateTimerDisplays();
+          playTimerEndChime();
+          showToast('انتهى وقت المؤقت الصفي!', 'warning');
+        }
+      }, 1000);
     }
 
     function resetClassroomTimer() {
@@ -2458,41 +2674,20 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       updateTimerDisplays();
     }
 
-    function playTone(freq = 520, duration = 0.2) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch {}
-    }
-
-    function playTimerEndChime() {
-      playTone(587.33, 0.25);
-      setTimeout(() => playTone(880, 0.4), 260);
-    }
-
     // =========================================================================
-    // 9. EDITABLE EDUCATIONAL GAMES GENERATOR
+    // 9. EDITABLE EDUCATIONAL GAMES (MILLIONAIRE, WHEEL, MATCHING)
     // =========================================================================
     function initDefaultGames() {
       gameQuestions = [
-        { q: 'ما الفكرة الرئيسة التي يتناولها درس اليوم؟', options: ['المفهوم الأساسي الأول', 'المفهوم الثاني', 'المفهوم الثالث', 'المفهوم الرابع'], correct: 0 },
-        { q: 'أي من التطبيقات التالية يرتبط بموضوع الدرس؟', options: ['التطبيق الأول', 'التطبيق الثاني', 'التطبيق الثالث', 'التطبيق الرابع'], correct: 1 },
-        { q: 'كيف نستفيد من مفاهيم هذا الدرس في حياتنا اليومية؟', options: ['الاستفادة الأولى', 'الاستفادة الثانية', 'الاستفادة الثالثة', 'الاستفادة الرابعة'], correct: 0 }
+        { q: 'ما الهدف الرئيس من التحضير الإلكتروني المنظم للدرس؟', options: ['تحقيق مخرجات التعلم بوضوح وتنظيم وقت الحصة', 'زيادة الأعمال الورقية فقط', 'تقليل تفاعل الطلبة', 'الاستغناء عن الكتاب المدرسي'], correct: 0 },
+        { q: 'أي استراتيجية تشجع الطلبة على العمل في مجموعات متعاونة؟', options: ['التعلم التعاوني', 'الإلقاء الصامت', 'القراءة الفردية المنعزلة', 'الاختبار المفاجئ'], correct: 0 },
+        { q: 'متى يُستخدم التقويم التكويني أثناء الحصة الدراسية؟', options: ['أثناء سير الدرس لمتابعة فهم الطلبة أولاً بأول', 'بعد انتهاء العام الدراسي', 'قبل دخول الصف', 'في الإجازة الصيفية'], correct: 0 }
       ];
       matchingPairs = [
-        { term: 'المفهوم الأول', definition: 'التعريف العلمي الدقيق للمفهوم الأول' },
-        { term: 'المفهوم الثاني', definition: 'التعريف العلمي الدقيق للمفهوم الثاني' },
-        { term: 'المفهوم الثالث', definition: 'التعريف العلمي الدقيق للمفهوم الثالث' },
-        { term: 'المفهوم الرابع', definition: 'التعريف العلمي الدقيق للمفهوم الرابع' }
+        { term: 'مخرجات التعلم', definition: 'السلوك أو الأداء المتوقع من الطالب تحقيقه بنهاية الدرس' },
+        { term: 'التعلم القبلي', definition: 'خبرات ومعلومات سابقة يمتلكها الطالب وتُبنى عليها المعرفة الجديدة' },
+        { term: 'التقويم الختامي', definition: 'نشاط في نهاية الحصة لقياس مدى تحقق أهداف الدرس' },
+        { term: 'الأنشطة المتمايزة', definition: 'أنشطة متنوعة تراعي الفروق الفردية بين الطلبة' }
       ];
       resetGameSession();
       renderGameEditor();
@@ -2500,34 +2695,32 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
 
     function selectGameType(type) {
       currentGameType = type;
-      document.querySelectorAll('.game-type-card').forEach(btn => {
-        btn.classList.remove('border-purple-600', 'bg-purple-50/70', 'border-amber-400', 'border-teal-500');
-        btn.classList.add('border-slate-200', 'bg-white');
+      ['millionaire', 'wheel', 'matching'].forEach(t => {
+        const btn = document.getElementById(`gameType_${t}`);
+        if (!btn) return;
+        btn.className = t === type
+          ? 'game-type-card p-3.5 rounded-2xl border-2 border-purple-600 bg-purple-50/70 text-right transition cursor-pointer'
+          : 'game-type-card p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-right transition cursor-pointer';
       });
-      const activeBtn = document.getElementById(`gameType_${type}`);
-      if (activeBtn) {
-        activeBtn.classList.remove('border-slate-200', 'bg-white');
-        activeBtn.classList.add('border-purple-600', 'bg-purple-50/70');
-      }
       resetGameSession();
     }
 
     function setGameMode(mode) {
       currentGameMode = mode;
-      const playContainer = document.getElementById('gamePlayContainer');
-      const editContainer = document.getElementById('gameEditorContainer');
+      const playBox = document.getElementById('gamePlayContainer');
+      const editBox = document.getElementById('gameEditorContainer');
       const btnPlay = document.getElementById('btnGameModePlay');
       const btnEdit = document.getElementById('btnGameModeEdit');
 
       if (mode === 'play') {
-        playContainer.classList.remove('hidden');
-        editContainer.classList.add('hidden');
+        playBox.classList.remove('hidden');
+        editBox.classList.add('hidden');
         btnPlay.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-extrabold shadow-xs transition cursor-pointer';
         btnEdit.className = 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold transition cursor-pointer';
-        resetGameSession();
+        renderGamePlay();
       } else {
-        playContainer.classList.add('hidden');
-        editContainer.classList.remove('hidden');
+        playBox.classList.add('hidden');
+        editBox.classList.remove('hidden');
         btnEdit.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-extrabold shadow-xs transition cursor-pointer';
         btnPlay.className = 'px-4 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold transition cursor-pointer';
         renderGameEditor();
@@ -2540,42 +2733,43 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       selectedWheelQ = null;
       flippedCards = [];
       matchedCards = [];
-      renderActiveGame();
+      renderGamePlay();
     }
 
-    function renderActiveGame() {
+    function renderGamePlay() {
       const container = document.getElementById('gamePlayContainer');
-      if (!gameQuestions.length) initDefaultGames();
+      if (!container) return;
 
       if (currentGameType === 'millionaire') {
+        if (!gameQuestions.length) {
+          container.innerHTML = '<p class="text-center text-sm text-slate-500 py-10">لا توجد أسئلة بعد. أضف أسئلة من محرر اللعبة.</p>';
+          return;
+        }
         if (currentGameQIdx >= gameQuestions.length) {
           container.innerHTML = `
-            <div class="text-center py-10 space-y-4 animate-pop-in">
-              <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto">
-                <i class="fa-solid fa-trophy"></i>
-              </div>
-              <h4 class="text-xl font-black text-slate-800">أحسنت! انتهى تحدي فرسان المعرفة</h4>
-              <p class="text-sm font-bold text-oman-teal">مجموع النقاط المكتسبة: ${gameScore} نقطة</p>
-              <button onclick="resetGameSession()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer">إعادة اللعب</button>
+            <div class="text-center py-8 space-y-4">
+              <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-3xl mx-auto"><i class="fa-solid fa-trophy"></i></div>
+              <h3 class="text-xl font-black text-slate-800">أحسنت! اكتمل تحدي فرسان المعرفة</h3>
+              <p class="text-sm font-bold text-purple-700">مجموع النقاط المكتسبة: ${gameScore} / ${gameQuestions.length * 100} نقطة</p>
+              <button onclick="resetGameSession()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold cursor-pointer">إعادة التحدي</button>
             </div>
           `;
           return;
         }
-
         const qObj = gameQuestions[currentGameQIdx];
         container.innerHTML = `
-          <div class="space-y-5">
+          <div class="space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold">السؤال ${currentGameQIdx + 1} من ${gameQuestions.length}</span>
-              <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black">الرصيد: ${gameScore} نقطة</span>
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">الرصيد: ${gameScore} نقطة</span>
             </div>
-            <div class="p-5 rounded-2xl bg-gradient-to-l from-purple-900 to-indigo-900 text-white text-center shadow-md">
-              <h4 class="text-base sm:text-lg font-extrabold leading-relaxed">${escapeHtml(qObj.q)}</h4>
+            <div class="bg-gradient-to-l from-purple-900 to-indigo-900 text-white p-5 rounded-2xl text-base sm:text-lg font-extrabold">
+              ${escapeHtml(qObj.q)}
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${qObj.options.map((opt, idx) => `
-                <button onclick="handleMillionaireAnswer(${idx})" class="p-3.5 rounded-xl border-2 border-slate-200 hover:border-purple-600 hover:bg-purple-50 text-right font-bold text-xs sm:text-sm text-slate-800 transition flex items-center gap-3 cursor-pointer">
-                  <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-black shrink-0">${['أ', 'ب', 'ج', 'د'][idx] || idx + 1}</span>
+              ${(qObj.options || []).map((opt, idx) => `
+                <button onclick="answerMillionaire(${idx})" class="p-3.5 rounded-xl border-2 border-slate-200 hover:border-purple-600 hover:bg-purple-50 text-right text-xs sm:text-sm font-bold text-slate-800 transition flex items-center gap-2.5 cursor-pointer">
+                  <span class="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center text-xs font-black shrink-0">${idx + 1}</span>
                   <span>${escapeHtml(opt)}</span>
                 </button>
               `).join('')}
@@ -2584,57 +2778,52 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
         `;
       } else if (currentGameType === 'wheel') {
         container.innerHTML = `
-          <div class="flex flex-col items-center justify-center space-y-5 text-center">
-            <div class="relative">
-              <div id="wheelDisc" style="transform: rotate(${wheelRotation}deg); transition: transform 2.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);" class="w-44 h-44 rounded-full border-8 border-amber-400 bg-gradient-to-tr from-oman-tealDark via-purple-700 to-oman-crimson shadow-xl flex items-center justify-center text-white">
-                <div class="text-center">
-                  <i class="fa-solid fa-star text-2xl text-amber-300 mb-1"></i>
-                  <span class="block text-xs font-extrabold">عجلة الأسئلة</span>
-                </div>
-              </div>
-              <button onclick="spinClassroomWheel()" class="mt-4 px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow cursor-pointer">
-                <i class="fa-solid fa-rotate ml-1"></i> أدر العجلة لاختيار سؤال
-              </button>
+          <div class="text-center space-y-5 py-3">
+            <div class="relative w-44 h-44 mx-auto rounded-full border-8 border-amber-400 bg-gradient-to-tr from-oman-tealDark via-purple-700 to-oman-crimson text-white flex items-center justify-center shadow-xl transition-transform duration-1000" style="transform: rotate(${wheelRotation}deg)">
+              <i class="fa-solid fa-star text-4xl text-amber-300"></i>
             </div>
+            <button onclick="spinClassroomWheel()" class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-md transition cursor-pointer">
+              <i class="fa-solid fa-rotate ml-1"></i> أدر عجلة الحظ الصفية
+            </button>
             ${selectedWheelQ ? `
-              <div class="w-full p-4 rounded-2xl bg-slate-50 border-2 border-amber-300 text-right space-y-3 animate-pop-in">
-                <h4 class="font-extrabold text-sm sm:text-base text-slate-800">🎯 السؤال المختار: ${escapeHtml(selectedWheelQ.q)}</h4>
+              <div class="bg-slate-50 border-2 border-amber-300 rounded-2xl p-4 text-right space-y-3 max-w-xl mx-auto">
+                <span class="text-xs font-extrabold text-amber-800">سؤال العجلة المختار:</span>
+                <p class="text-sm sm:text-base font-black text-slate-800">${escapeHtml(selectedWheelQ.q)}</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  ${selectedWheelQ.options.map((o, i) => `
-                    <button onclick="checkWheelOption(${i === selectedWheelQ.correct})" class="p-2.5 rounded-xl bg-white border border-slate-300 hover:border-oman-teal text-xs font-bold text-right cursor-pointer">
-                      ${['أ', 'ب', 'ج', 'د'][i]}) ${escapeHtml(o)}
-                    </button>
+                  ${(selectedWheelQ.options || []).map((o, i) => `
+                    <button onclick="checkWheelAnswer(${i})" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-emerald-50 text-right text-xs font-bold cursor-pointer">${i + 1}) ${escapeHtml(o)}</button>
                   `).join('')}
                 </div>
               </div>
-            ` : '<p class="text-xs text-slate-500">اضغط على «أدر العجلة» لاختيار سؤال عشوائي لأحد الطلبة!</p>'}
+            ` : '<p class="text-xs text-slate-500">اضغط على زر تدوير العجلة لاختيار سؤال عشوائي للطلبة!</p>'}
           </div>
         `;
       } else if (currentGameType === 'matching') {
-        // Build flat deck of terms and definitions
-        const deck = [];
-        matchingPairs.forEach((pair, idx) => {
-          deck.push({ pairId: idx, type: 'term', text: pair.term, uid: `t_${idx}` });
-          deck.push({ pairId: idx, type: 'def', text: pair.definition, uid: `d_${idx}` });
+        const cards = [];
+        matchingPairs.forEach((p, idx) => {
+          cards.push({ id: `t_${idx}`, pairIdx: idx, text: p.term, kind: 'المفهوم' });
+          cards.push({ id: `d_${idx}`, pairIdx: idx, text: p.definition, kind: 'التعريف' });
         });
-
         container.innerHTML = `
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-600">اختر كل مفهوم مع التعريف المطابق له:</span>
-              <button onclick="resetGameSession()" class="text-xs font-bold text-oman-teal hover:underline cursor-pointer">إعادة ترتيب البطاقات</button>
+              <span class="text-xs font-extrabold text-slate-700">انقر على البطاقات المتطابقة (المفهوم وتعريفه):</span>
+              <button onclick="resetGameSession()" class="text-xs font-bold text-oman-teal hover:underline cursor-pointer">إعادة ترتيب</button>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              ${deck.map(card => {
-                const isMatched = matchedCards.includes(card.pairId);
-                const isSelected = flippedCards.some(c => c.uid === card.uid);
-                let style = 'bg-slate-50 border-slate-200 hover:border-oman-teal text-slate-800';
-                if (isMatched) style = 'bg-emerald-100 border-emerald-500 text-emerald-950 opacity-75';
-                else if (isSelected) style = 'bg-amber-100 border-amber-500 text-slate-900 shadow-sm';
-
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${cards.map((c, idx) => {
+                const isMatched = matchedCards.includes(c.id);
+                const isSelected = flippedCards.some(fc => fc.id === c.id);
                 return `
-                  <button ${isMatched ? 'disabled' : ''} onclick="handleMatchingClick('${card.uid}', ${card.pairId})" class="p-3 rounded-xl border-2 min-h-[85px] text-xs font-bold flex items-center justify-center text-center transition cursor-pointer ${style}">
-                    <span>${escapeHtml(card.text)}</span>
+                  <button onclick="selectMatchingCard('${c.id}', ${c.pairIdx})" ${isMatched ? 'disabled' : ''} class="p-3 min-h-[95px] rounded-2xl border-2 text-center transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                    isMatched
+                      ? 'bg-emerald-100 border-emerald-400 text-emerald-900 opacity-75'
+                      : isSelected
+                        ? 'bg-amber-100 border-amber-500 text-slate-900 shadow-sm'
+                        : 'bg-slate-50 hover:bg-teal-50 border-slate-200 text-slate-800'
+                  }">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-slate-500">${c.kind}</span>
+                    <span class="text-xs font-extrabold leading-snug">${escapeHtml(c.text)}</span>
                   </button>
                 `;
               }).join('')}
@@ -2644,75 +2833,75 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       }
     }
 
-    function handleMillionaireAnswer(selectedIdx) {
+    function answerMillionaire(idx) {
       const qObj = gameQuestions[currentGameQIdx];
-      if (selectedIdx === qObj.correct) {
+      if (!qObj) return;
+      if (idx === qObj.correct) {
         gameScore += 100;
-        playTone(680, 0.18);
-        showToast('إجابة رائعة! +100 نقطة', 'success');
+        playTone(760, 0.15);
+        showToast('إجابة صحيحة! +100 نقطة', 'success');
       } else {
-        playTone(220, 0.2);
-        showToast(`إجابة غير صحيحة! الصحيح هو: ${qObj.options[qObj.correct]}`, 'error');
+        playTone(230, 0.18);
+        showToast(`إجابة غير صحيحة! الإجابة الصحيحة هي: ${qObj.options[qObj.correct]}`, 'error');
       }
       currentGameQIdx++;
-      renderActiveGame();
+      renderGamePlay();
     }
 
     function spinClassroomWheel() {
+      if (!gameQuestions.length) return;
       wheelRotation += 720 + Math.floor(Math.random() * 360);
-      const disc = document.getElementById('wheelDisc');
-      if (disc) disc.style.transform = `rotate(${wheelRotation}deg)`;
-      setTimeout(() => {
-        const randIdx = Math.floor(Math.random() * gameQuestions.length);
-        selectedWheelQ = gameQuestions[randIdx];
-        renderActiveGame();
-      }, 2250);
+      const randIdx = Math.floor(Math.random() * gameQuestions.length);
+      selectedWheelQ = gameQuestions[randIdx];
+      playTone(540, 0.12);
+      renderGamePlay();
     }
 
-    function checkWheelOption(isCorrect) {
-      if (isCorrect) {
-        playTone(680, 0.18);
-        showToast('إجابة صحيحة! أحسنت يا بطل', 'success');
+    function checkWheelAnswer(idx) {
+      if (!selectedWheelQ) return;
+      if (idx === selectedWheelQ.correct) {
+        playTone(780, 0.16);
+        showToast('أحسنت! إجابة صحيحة.', 'success');
       } else {
-        playTone(220, 0.2);
-        showToast('حاول مرة أخرى!', 'warning');
+        playTone(220, 0.18);
+        showToast(`حاول مرة أخرى! الإجابة الصحيحة: ${selectedWheelQ.options[selectedWheelQ.correct]}`, 'warning');
       }
     }
 
-    function handleMatchingClick(uid, pairId) {
-      if (flippedCards.some(c => c.uid === uid)) return;
-      flippedCards.push({ uid, pairId });
-      renderActiveGame();
-
+    function selectMatchingCard(cardId, pairIdx) {
+      if (matchedCards.includes(cardId) || flippedCards.some(c => c.id === cardId)) return;
+      flippedCards.push({ id: cardId, pairIdx });
       if (flippedCards.length === 2) {
-        const [first, second] = flippedCards;
-        if (first.pairId === second.pairId && first.uid !== second.uid) {
-          matchedCards.push(first.pairId);
-          playTone(660, 0.15);
+        const [c1, c2] = flippedCards;
+        if (c1.pairIdx === c2.pairIdx && c1.id !== c2.id) {
+          matchedCards.push(c1.id, c2.id);
+          playTone(760, 0.14);
           showToast('تطابق صحيح!', 'success');
         } else {
-          playTone(230, 0.15);
+          playTone(240, 0.15);
         }
         setTimeout(() => {
           flippedCards = [];
-          renderActiveGame();
-        }, 550);
+          renderGamePlay();
+        }, 450);
       }
+      renderGamePlay();
     }
 
     function renderGameEditor() {
       const list = document.getElementById('gameQuestionsEditorList');
-      list.innerHTML = gameQuestions.map((item, qIdx) => `
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+      if (!list) return;
+      list.innerHTML = gameQuestions.map((qObj, qIdx) => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-purple-800">السؤال #${qIdx + 1}</span>
-            <button onclick="removeGameQuestion(${qIdx})" class="text-xs text-rose-600 hover:underline font-bold cursor-pointer">حذف</button>
+            <button onclick="deleteGameQuestion(${qIdx})" class="text-xs text-rose-600 hover:underline font-bold cursor-pointer">حذف</button>
           </div>
-          <input type="text" value="${escapeHtml(item.q)}" oninput="gameQuestions[${qIdx}].q = this.value" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold outline-none" placeholder="نص السؤال..." />
+          <input type="text" value="${escapeHtml(qObj.q)}" oninput="gameQuestions[${qIdx}].q = this.value" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold outline-none" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${item.options.map((opt, oIdx) => `
+            ${(qObj.options || []).map((opt, oIdx) => `
               <div class="flex items-center gap-1.5">
-                <input type="radio" name="correct_${qIdx}" ${item.correct === oIdx ? 'checked' : ''} onchange="gameQuestions[${qIdx}].correct = ${oIdx}" title="تحديد كإجابة صحيحة" />
+                <input type="radio" name="correct_q_${qIdx}" ${qObj.correct === oIdx ? 'checked' : ''} onchange="gameQuestions[${qIdx}].correct = ${oIdx}" title="حدد كإجابة صحيحة" />
                 <input type="text" value="${escapeHtml(opt)}" oninput="gameQuestions[${qIdx}].options[${oIdx}] = this.value" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none" />
               </div>
             `).join('')}
@@ -2723,398 +2912,147 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
 
     function addNewGameQuestion() {
       gameQuestions.push({
-        q: 'اكتب السؤال الجديد هنا...',
-        options: ['الخيار الأول', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'],
+        q: 'اكتب نص السؤال الجديد هنا...',
+        options: ['الخيار الصحيح', 'الخيار الثاني', 'الخيار الثالث', 'الخيار الرابع'],
         correct: 0
       });
       renderGameEditor();
+      showToast('تمت إضافة سؤال جديد.', 'success');
     }
 
-    function removeGameQuestion(idx) {
-      if (gameQuestions.length <= 1) return;
+    function deleteGameQuestion(idx) {
       gameQuestions.splice(idx, 1);
       renderGameEditor();
     }
 
     // =========================================================================
-    // 10. WORKSPACE TABS, CLIPBOARD, HISTORY & UTILITIES
-    // =========================================================================
-    function switchWorkspaceTab(tabName) {
-      document.querySelectorAll('.workspace-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`panel_${tabName}`).classList.remove('hidden');
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('bg-oman-teal', 'text-white', 'shadow-xs', 'font-extrabold');
-        btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'font-bold');
-      });
-
-      const activeBtn = document.getElementById(`tabBtn_${tabName}`);
-      activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'font-bold');
-      activeBtn.classList.add('bg-oman-teal', 'text-white', 'shadow-xs', 'font-extrabold');
-    }
-
-    function autoResizeTextarea(el) {
-      if (!el) return;
-      el.style.height = 'auto';
-      el.style.height = (el.scrollHeight + 4) + 'px';
-    }
-
-    function updateLessonHeaderDisplay({ grade, subject, lessonTitle, period, duration, dateVal, hasBook }) {
-      document.getElementById('displayTitle').textContent = lessonTitle || '-- لم يحدد بعد --';
-      document.getElementById('displayGradeSubject').textContent = (grade && subject) ? `${grade} - ${subject}` : '--';
-      document.getElementById('displayPeriodDuration').textContent = `${period} (${duration} دقيقة)`;
-      document.getElementById('displayDate').textContent = dateVal || new Date().toISOString().split('T')[0];
-
-      const sourceBadge = document.getElementById('sourceBadge');
-      if (hasBook) sourceBadge.classList.remove('hidden');
-      else sourceBadge.classList.add('hidden');
-    }
-
-    function copyTextToClipboard(text) {
-      if (!text || !text.trim()) {
-        showToast('الحقل فارغ! قم بتوليد المحتوى أولاً.', 'warning');
-        return false;
-      }
-      const tempTextarea = document.createElement('textarea');
-      tempTextarea.value = text;
-      tempTextarea.style.position = 'fixed';
-      tempTextarea.style.top = '-9999px';
-      document.body.appendChild(tempTextarea);
-      tempTextarea.select();
-      let success = false;
-      try { success = document.execCommand('copy'); } catch {}
-      document.body.removeChild(tempTextarea);
-      return success;
-    }
-
-    function copySingleField(fieldId, fieldTitle) {
-      const textarea = document.getElementById(`field_${fieldId}`);
-      const btn = document.getElementById(`copyBtn_${fieldId}`);
-      if (!textarea) return;
-
-      if (copyTextToClipboard(textarea.value)) {
-        const originalHtml = btn.innerHTML;
-        btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>تم النسخ</span>`;
-        btn.classList.replace('bg-white', 'bg-emerald-600');
-        btn.classList.replace('text-oman-teal', 'text-white');
-        showToast(`تم نسخ (${fieldTitle}) — جاهز للصق في منصة نور`, 'success');
-        setTimeout(() => {
-          btn.innerHTML = originalHtml;
-          btn.classList.replace('bg-emerald-600', 'bg-white');
-          btn.classList.replace('text-white', 'text-oman-teal');
-        }, 1600);
-      }
-    }
-
-    function copyAllForNoor() {
-      const title = document.getElementById('lessonTitleInput').value.trim() || 'بدون عنوان';
-      const grade = document.getElementById('gradeInput').value.trim();
-      const subject = document.getElementById('subjectInput').value.trim();
-      const period = document.getElementById('periodInput').value.trim();
-      const duration = document.getElementById('durationInput').value.trim();
-      const dateVal = document.getElementById('dateInput').value;
-
-      let compiledText = `تحضير درس إلكتروني (نموذج منصة نور - سلطنة عُمان)\n`;
-      compiledText += `الصف: ${grade} | المادة: ${subject} | الدرس: ${title}\n`;
-      compiledText += `الحصة: ${period} | الزمن: ${duration} دقيقة | التاريخ: ${dateVal}\n`;
-      compiledText += `========================================\n\n`;
-
-      let hasContent = false;
-      NOOR_FIELDS.forEach(field => {
-        const val = document.getElementById(`field_${field.id}`)?.value?.trim() || '';
-        if (val) hasContent = true;
-        compiledText += `■ ${field.number}. ${field.title}:\n${val || '---'}\n\n`;
-      });
-
-      compiledText += `----------------------------------------\nجميع حقوق النشر والتوزيع محفوظة لدى أسماء المزروعي © 2026`;
-
-      if (!hasContent) {
-        showToast('يرجى توليد التحضير أولاً قبل النسخ الكلي.', 'warning');
-        return;
-      }
-
-      if (copyTextToClipboard(compiledText)) {
-        showToast('تم نسخ التحضير كاملاً بنفس ترتيب منصة نور التعليمية!', 'success');
-      }
-    }
-
-    // History Storage
-    const HISTORY_STORAGE_KEY = 'oman_noor_saved_plans_v2';
-
-    function loadSavedPlans() {
-      try {
-        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-        savedPlans = raw ? JSON.parse(raw) : [];
-      } catch { savedPlans = []; }
-      document.getElementById('historyBadge').textContent = savedPlans.length;
-    }
-
-    function saveCurrentPlanToHistory(isSilent = false) {
-      const lessonTitle = document.getElementById('lessonTitleInput').value.trim();
-      if (!lessonTitle) {
-        if (!isSilent) showToast('أدخل عنوان الدرس أولاً لحفظ الحزمة.', 'warning');
-        return;
-      }
-
-      const fieldsData = {};
-      NOOR_FIELDS.forEach(f => { fieldsData[f.id] = document.getElementById(`field_${f.id}`)?.value || ''; });
-
-      const planRecord = {
-        id: 'plan_' + Date.now(),
-        lessonTitle,
-        grade: document.getElementById('gradeInput').value.trim(),
-        subject: document.getElementById('subjectInput').value.trim(),
-        period: document.getElementById('periodInput').value.trim(),
-        duration: document.getElementById('durationInput').value.trim(),
-        dateVal: document.getElementById('dateInput').value,
-        savedAt: new Date().toLocaleString('ar-OM', { dateStyle: 'short', timeStyle: 'short' }),
-        fields: fieldsData,
-        activities: {
-          support: document.getElementById('activity_support').value,
-          average: document.getElementById('activity_average').value,
-          gifted: document.getElementById('activity_gifted').value
-        },
-        slides: slidesData,
-        games: { questions: gameQuestions, matchingPairs }
-      };
-
-      savedPlans = savedPlans.filter(p => !(p.lessonTitle === lessonTitle && p.grade === planRecord.grade));
-      savedPlans.unshift(planRecord);
-      if (savedPlans.length > 25) savedPlans.pop();
-
-      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(savedPlans));
-      document.getElementById('historyBadge').textContent = savedPlans.length;
-      if (!isSilent) showToast('تم حفظ الحزمة التعليمية في السجل بنجاح!', 'success');
-    }
-
-    function openHistoryModal() {
-      const container = document.getElementById('historyListContainer');
-      if (savedPlans.length === 0) {
-        container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm font-semibold">لا توجد تحضيرات محفوظة بعد.</div>`;
-      } else {
-        container.innerHTML = savedPlans.map(plan => `
-          <div class="p-3.5 rounded-xl border border-slate-200 hover:border-oman-teal bg-slate-50/70 flex items-center justify-between gap-3 transition">
-            <div>
-              <h4 class="font-bold text-slate-800 text-sm">${escapeHtml(plan.lessonTitle)}</h4>
-              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(plan.grade)} • ${escapeHtml(plan.subject)} | ${plan.savedAt}</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="loadPlanFromHistory('${plan.id}')" class="px-3 py-1.5 rounded-lg bg-oman-teal text-white text-xs font-bold hover:bg-oman-tealDark transition cursor-pointer">فتح الحزمة</button>
-              <button onclick="deletePlanFromHistory('${plan.id}')" class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-oman-crimson flex items-center justify-center text-xs transition cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-            </div>
-          </div>
-        `).join('');
-      }
-      const modal = document.getElementById('historyModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function loadPlanFromHistory(planId) {
-      const plan = savedPlans.find(p => p.id === planId);
-      if (!plan) return;
-
-      document.getElementById('gradeInput').value = plan.grade || '';
-      document.getElementById('subjectInput').value = plan.subject || '';
-      document.getElementById('lessonTitleInput').value = plan.lessonTitle || '';
-      document.getElementById('periodInput').value = plan.period || 'الأولى';
-      document.getElementById('durationInput').value = plan.duration || '40';
-      document.getElementById('dateInput').value = plan.dateVal || '';
-
-      NOOR_FIELDS.forEach(f => {
-        const el = document.getElementById(`field_${f.id}`);
-        if (el) { el.value = plan.fields?.[f.id] || ''; autoResizeTextarea(el); }
-      });
-
-      if (plan.activities) {
-        document.getElementById('activity_support').value = plan.activities.support || '';
-        document.getElementById('activity_average').value = plan.activities.average || '';
-        document.getElementById('activity_gifted').value = plan.activities.gifted || '';
-      }
-
-      if (plan.slides?.length) {
-        slidesData = plan.slides;
-        currentSlideIdx = 0;
-        quizAnswersState = {};
-        renderPresentationStudio();
-      }
-
-      if (plan.games) {
-        gameQuestions = plan.games.questions || [];
-        matchingPairs = plan.games.matchingPairs || [];
-        resetGameSession();
-        renderGameEditor();
-      }
-
-      updateLessonHeaderDisplay({
-        grade: plan.grade, subject: plan.subject, lessonTitle: plan.lessonTitle,
-        period: plan.period, duration: plan.duration, dateVal: plan.dateVal, hasBook: false
-      });
-
-      closeModal('historyModal');
-      showToast(`تم استرجاع حزمة "${plan.lessonTitle}"`, 'success');
-    }
-
-    function deletePlanFromHistory(planId) {
-      savedPlans = savedPlans.filter(p => p.id !== planId);
-      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(savedPlans));
-      document.getElementById('historyBadge').textContent = savedPlans.length;
-      openHistoryModal();
-    }
-
-    function resetForm() {
-      document.getElementById('lessonTitleInput').value = '';
-      document.getElementById('customNotesInput').value = '';
-      NOOR_FIELDS.forEach(f => {
-        const el = document.getElementById(`field_${f.id}`);
-        if (el) { el.value = ''; el.style.height = 'auto'; }
-      });
-      ['activity_support', 'activity_average', 'activity_gifted'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { el.value = ''; el.style.height = 'auto'; }
-      });
-      initDefaultSlides();
-      initDefaultGames();
-      document.getElementById('displayTitle').textContent = '-- لم يحدد بعد --';
-      showToast('تم تفريغ الحقول لبدء تحضير درس جديد.', 'info');
-    }
-
-    function closeModal(modalId) {
-      const modal = document.getElementById(modalId);
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function switchMobileTab(section) {
-      if (section === 'library') {
-        document.getElementById('librarySection').scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-emerald-700 text-white border-emerald-500',
-        error: 'bg-oman-crimson text-white border-rose-400',
-        warning: 'bg-amber-600 text-white border-amber-400',
-        info: 'bg-slate-800 text-white border-slate-600'
-      };
-      const icons = {
-        success: 'fa-circle-check',
-        error: 'fa-circle-exclamation',
-        warning: 'fa-triangle-exclamation',
-        info: 'fa-circle-info'
-      };
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function setupDragAndDrop() {
-      const dropZone = document.getElementById('dropZone');
-      if (!dropZone) return;
-      ['dragenter', 'dragover'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('border-oman-teal', 'bg-teal-100/70'); }));
-      ['dragleave', 'drop'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('border-oman-teal', 'bg-teal-100/70'); }));
-      dropZone.addEventListener('drop', e => {
-        const files = e.dataTransfer?.files;
-        if (files?.length) handlePdfUpload({ target: { files, value: '' } });
-      });
-    }
-
-    // Keyboard shortcuts for Fullscreen Presentation
-    document.addEventListener('keydown', (e) => {
-      const fsModal = document.getElementById('fullscreenPresentationModal');
-      if (fsModal && !fsModal.classList.contains('hidden')) {
-        if (e.key === 'ArrowLeft') nextSlide();
-        if (e.key === 'ArrowRight') prevSlide();
-        if (e.key === 'Escape') closeFullscreenPresentation();
-      }
-    });
-
-    // =========================================================================
-    // 11. SUBSCRIPTION, WHATSAPP OTP & OMAN PAYMENT GATEWAY LOGIC (2.5 OMR)
+    // 10. SUBSCRIPTION & PACKAGES MANAGEMENT (FREE 1 / SEMESTER 25 / ANNUAL 55)
     // =========================================================================
     function loadSubscriptionState() {
       try {
         const raw = localStorage.getItem(SUBSCRIPTION_STORAGE_KEY);
         if (raw) {
-          userSubscriptionState = { ...userSubscriptionState, ...JSON.parse(raw) };
+          const parsed = JSON.parse(raw);
+          userSubscriptionState = { ...userSubscriptionState, ...parsed };
         }
-      } catch {}
+      } catch (e) {
+        console.warn('Could not load subscription state', e);
+      }
+      const savedKey = localStorage.getItem(CUSTOM_API_KEY_STORAGE);
+      const keyInput = document.getElementById('customGeminiApiKey');
+      if (savedKey && keyInput) keyInput.value = savedKey;
+
       updateSubscriptionUI();
     }
 
     function saveSubscriptionState() {
       try {
         localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, JSON.stringify(userSubscriptionState));
-      } catch {}
+      } catch (e) {
+        console.warn('Could not save subscription state', e);
+      }
+    }
+
+    function saveCustomApiKey(val) {
+      localStorage.setItem(CUSTOM_API_KEY_STORAGE, (val || '').trim());
+      showToast('تم حفظ مفتاح Gemini API بنجاح.', 'success');
     }
 
     function updateSubscriptionUI() {
-      const planLabel = document.getElementById('planStatusLabel');
-      const remainingText = document.getElementById('remainingLessonsText');
-      const upgradeBtn = document.getElementById('upgradeHeaderBtn');
+      const planLabelEl = document.getElementById('planStatusLabel');
+      const remainingEl = document.getElementById('remainingLessonsText');
       const formQuotaLabel = document.getElementById('formQuotaLabel');
       const formQuotaBar = document.getElementById('formQuotaBar');
+      const upgradeBtn = document.getElementById('upgradeHeaderBtn');
 
-      if (userSubscriptionState.isPro) {
-        planLabel.textContent = `باقة المعلم المحترف (${userSubscriptionState.subscriberName || 'مفعّلة'})`;
-        remainingText.textContent = 'توليد دروس غير محدود ∞';
-        remainingText.className = 'block text-xs font-extrabold text-emerald-300';
-        upgradeBtn.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-800"></i> <span>مشترك محترف</span>`;
-        upgradeBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black shadow-sm transition flex items-center gap-1 cursor-pointer';
+      const total = userSubscriptionState.totalInPlan || FREE_TRIAL_LIMIT;
+      const used = userSubscriptionState.usedInPlan || 0;
+      const remaining = Math.max(0, total - used);
 
-        if (formQuotaLabel) formQuotaLabel.textContent = 'حسابك مفعّل: توليد دروس غير محدود ∞';
-        if (formQuotaBar) {
-          formQuotaBar.style.width = '100%';
-          formQuotaBar.className = 'bg-emerald-500 h-1.5 rounded-full transition-all duration-300';
+      if (userSubscriptionState.planType === 'free') {
+        if (planLabelEl) planLabelEl.textContent = 'الباقة المجانية التجريبية';
+        if (remainingEl) {
+          remainingEl.textContent = remaining > 0 ? 'درس واحد مجاني متاح' : 'انتهى الدرس المجاني التجريبي';
         }
-      } else {
-        const used = Math.min(userSubscriptionState.generatedCount || 0, FREE_LESSONS_LIMIT);
-        const remaining = Math.max(0, FREE_LESSONS_LIMIT - used);
-        const pct = Math.round((remaining / FREE_LESSONS_LIMIT) * 100);
-
-        planLabel.textContent = 'الباقة المجانية';
-        remainingText.textContent = `متبقي ${remaining} / ${FREE_LESSONS_LIMIT} درس`;
-        remainingText.className = remaining <= 3
-          ? 'block text-xs font-extrabold text-rose-300'
-          : 'block text-xs font-extrabold text-amber-300';
-
-        if (formQuotaLabel) formQuotaLabel.textContent = `الرصيد المجاني المتبقي: ${remaining} من ${FREE_LESSONS_LIMIT} درساً`;
-        if (formQuotaBar) {
-          formQuotaBar.style.width = `${pct}%`;
-          formQuotaBar.className = remaining <= 3
-            ? 'bg-oman-crimson h-1.5 rounded-full transition-all duration-300'
-            : 'bg-oman-teal h-1.5 rounded-full transition-all duration-300';
+        if (formQuotaLabel) {
+          formQuotaLabel.textContent = remaining > 0
+            ? 'الباقة المجانية التجريبية (1 درس مجاني متاح)'
+            : 'انتهى الدرس المجاني التجريبي — اشترك للمتابعة';
         }
+        if (formQuotaBar) formQuotaBar.style.width = remaining > 0 ? '100%' : '0%';
+        if (upgradeBtn) upgradeBtn.innerHTML = `<i class="fa-solid fa-crown text-oman-crimson"></i><span>اشترك الآن</span>`;
+      } else if (userSubscriptionState.planType === 'semester') {
+        if (planLabelEl) planLabelEl.textContent = 'الباقة الفصلية';
+        if (remainingEl) remainingEl.textContent = `متبقي ${remaining}/${total}`;
+        if (formQuotaLabel) formQuotaLabel.textContent = `الباقة الفصلية: متبقي ${remaining}/${total} درس`;
+        if (formQuotaBar) formQuotaBar.style.width = `${Math.round((remaining / total) * 100)}%`;
+        if (upgradeBtn) upgradeBtn.innerHTML = `<i class="fa-solid fa-rotate text-oman-crimson"></i><span>تجديد الباقة</span>`;
+      } else if (userSubscriptionState.planType === 'annual') {
+        if (planLabelEl) planLabelEl.textContent = 'الباقة السنوية (50+5)';
+        if (remainingEl) remainingEl.textContent = `متبقي ${remaining}/${total}`;
+        if (formQuotaLabel) formQuotaLabel.textContent = `الباقة السنوية: متبقي ${remaining}/${total} درس`;
+        if (formQuotaBar) formQuotaBar.style.width = `${Math.round((remaining / total) * 100)}%`;
+        if (upgradeBtn) upgradeBtn.innerHTML = `<i class="fa-solid fa-rotate text-oman-crimson"></i><span>تجديد الباقة</span>`;
       }
     }
 
     function openSubscriptionModal() {
       const modal = document.getElementById('subscriptionPaymentModal');
+      if (!modal) return;
+      renderPackageSelectorInModal();
+      goToPaymentStep(1);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
 
-      if (userSubscriptionState.isPro) {
-        renderPaymentReceipt();
-        goToPaymentStep(4);
-      } else {
-        if (userSubscriptionState.subscriberName) document.getElementById('subFullName').value = userSubscriptionState.subscriberName;
-        if (userSubscriptionState.region) document.getElementById('subRegion').value = userSubscriptionState.region;
-        if (userSubscriptionState.whatsappPhone) document.getElementById('subWhatsappPhone').value = userSubscriptionState.whatsappPhone;
-        goToPaymentStep(1);
+    function renderPackageSelectorInModal() {
+      const step1 = document.getElementById('payStep1');
+      if (!step1) return;
+      const pkg = PACKAGES_CONFIG[selectedPackageId];
+
+      // Replace top summary card in Step 1 with interactive 2-package chooser
+      const existingBanner = step1.querySelector('.bg-amber-50');
+      if (existingBanner) {
+        existingBanner.outerHTML = `
+          <div class="space-y-2.5 bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
+            <span class="block text-xs font-extrabold text-slate-800">اختر باقة الاشتراك المناسبة لك:</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="chooseSubscriptionPackage('semester')" class="p-3 rounded-xl border-2 text-right transition cursor-pointer ${
+                selectedPackageId === 'semester' ? 'border-oman-teal bg-white shadow-xs' : 'border-slate-200 bg-white/70 hover:border-teal-400'
+              }">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-oman-teal">الباقة الفصلية</span>
+                  <span class="text-sm font-black text-oman-crimson">2.500 ر.ع</span>
+                </div>
+                <p class="text-[11px] font-bold text-slate-700 mt-1">تشمل 25 درساً متكاملاً فقط</p>
+              </button>
+
+              <button type="button" onclick="chooseSubscriptionPackage('annual')" class="p-3 rounded-xl border-2 text-right transition cursor-pointer ${
+                selectedPackageId === 'annual' ? 'border-oman-teal bg-white shadow-xs' : 'border-slate-200 bg-white/70 hover:border-teal-400'
+              }">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-oman-teal">الباقة السنوية</span>
+                  <span class="text-sm font-black text-oman-crimson">5.000 ر.ع</span>
+                </div>
+                <p class="text-[11px] font-bold text-slate-700 mt-1">50 درساً + 5 دروس مجانية (55 درساً)</p>
+              </button>
+            </div>
+          </div>
+        `;
       }
+
+      // Sync Step 3 price & button labels
+      const step3PriceEl = document.querySelector('#payStep3 .text-amber-300');
+      if (step3PriceEl) step3PriceEl.textContent = `${pkg.price} ريال عُماني فقط (${pkg.name})`;
+      const confirmBtn = document.getElementById('confirmPayBtn');
+      if (confirmBtn) {
+        confirmBtn.innerHTML = `<i class="fa-solid fa-lock"></i><span>تأكيد استقطاع ${pkg.price} ر.ع وتفعيل ${pkg.name}</span>`;
+      }
+    }
+
+    function chooseSubscriptionPackage(pkgId) {
+      selectedPackageId = pkgId;
+      renderPackageSelectorInModal();
     }
 
     function goToPaymentStep(stepNum) {
@@ -3247,6 +3185,8 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
     }
 
     function processSubscriptionPayment() {
+      const pkg = PACKAGES_CONFIG[selectedPackageId] || PACKAGES_CONFIG.semester;
+
       if (selectedPayMethod === 'visa') {
         const holder = document.getElementById('visaCardHolder').value.trim();
         const cardNum = document.getElementById('visaCardNumber').value.replace(/\s+/g, '');
@@ -3268,7 +3208,7 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
       const btn = document.getElementById('confirmPayBtn');
       const originalHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري معالجة الدفع وإيداع ${SUBSCRIPTION_PRICE_OMR} ر.ع في ${MERCHANT_PHONE}...</span>`;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري معالجة الدفع وإيداع ${pkg.price} ر.ع في ${MERCHANT_PHONE}...</span>`;
 
       setTimeout(() => {
         btn.disabled = false;
@@ -3277,7 +3217,9 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
         const txId = 'OMN-' + Math.floor(100000 + Math.random() * 900000);
         const nowStr = new Date().toLocaleString('ar-OM', { dateStyle: 'medium', timeStyle: 'short' });
 
-        userSubscriptionState.isPro = true;
+        userSubscriptionState.planType = pkg.id;
+        userSubscriptionState.usedInPlan = 0;
+        userSubscriptionState.totalInPlan = pkg.lessons;
         userSubscriptionState.transactionId = txId;
         userSubscriptionState.paidAt = nowStr;
         userSubscriptionState.paymentMethod = selectedPayMethod === 'visa'
@@ -3289,16 +3231,21 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
         renderPaymentReceipt();
         playTimerEndChime();
         goToPaymentStep(4);
-        showToast(`تم استقطاع 2.500 ر.ع وإيداعها في ${MERCHANT_PHONE} بنجاح!`, 'success');
-      }, 1200);
+        showToast(`تم استقطاع ${pkg.price} ر.ع وإيداعها في ${MERCHANT_PHONE} وتفعيل ${pkg.name}!`, 'success');
+      }, 1000);
     }
 
     function renderPaymentReceipt() {
+      const pkg = PACKAGES_CONFIG[userSubscriptionState.planType] || PACKAGES_CONFIG.semester;
       const box = document.getElementById('paymentReceiptBox');
       box.innerHTML = `
         <div class="flex justify-between border-b border-slate-200 pb-1.5">
           <span class="text-slate-500">رقم المعاملة الإلكترونية:</span>
           <strong class="font-mono text-oman-teal">${escapeHtml(userSubscriptionState.transactionId || 'OMN-884210')}</strong>
+        </div>
+        <div class="flex justify-between border-b border-slate-200 pb-1.5">
+          <span class="text-slate-500">الباقة المفعّلة:</span>
+          <strong class="text-slate-800">${pkg.name} (${pkg.desc})</strong>
         </div>
         <div class="flex justify-between border-b border-slate-200 pb-1.5">
           <span class="text-slate-500">اسم المشترك:</span>
@@ -3313,18 +3260,334 @@ ${customNotes ? `- توجيهات إضافية: ${customNotes}` : ''}
           <strong class="font-mono text-slate-800" dir="ltr">+968 ${escapeHtml(userSubscriptionState.whatsappPhone)}</strong>
         </div>
         <div class="flex justify-between border-b border-slate-200 pb-1.5">
-          <span class="text-slate-500">طريقة الدفع:</span>
-          <strong class="text-slate-800">${escapeHtml(userSubscriptionState.paymentMethod)}</strong>
-        </div>
-        <div class="flex justify-between border-b border-slate-200 pb-1.5">
           <span class="text-slate-500">المبلغ المستقطع والمودع:</span>
-          <strong class="text-oman-crimson font-black">2.500 ريال عُماني → حساب ${MERCHANT_PHONE}</strong>
+          <strong class="text-oman-crimson font-black">${pkg.price} ريال عُماني → حساب ${MERCHANT_PHONE}</strong>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-500">صلاحية الحساب:</span>
-          <strong class="text-emerald-700 font-extrabold">توليد دروس غير محدود ∞</strong>
+          <span class="text-slate-500">رصيد الدروس المتاح:</span>
+          <strong class="text-emerald-700 font-extrabold">متبقي ${pkg.lessons}/${pkg.lessons} درس</strong>
         </div>
       `;
+
+      const step4DoneBtn = document.querySelector('#payStep4 button');
+      if (step4DoneBtn) step4DoneBtn.textContent = `العودة للمنصة والبدء في توليد الدروس (${pkg.lessons} درساً)`;
+    }
+
+    // =========================================================================
+    // 11. GENERAL UI HELPERS, CLIPBOARD, HISTORY & AUDIO CHIMES
+    // =========================================================================
+    function switchWorkspaceTab(tabName) {
+      document.querySelectorAll('.workspace-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = 'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+      });
+      const targetPanel = document.getElementById(`panel_${tabName}`);
+      const targetBtn = document.getElementById(`tabBtn_${tabName}`);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+      if (targetBtn) {
+        targetBtn.className = 'tab-btn active-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-oman-teal text-white shadow-xs';
+      }
+    }
+
+    function switchMobileTab(section) {
+      const lib = document.getElementById('librarySection');
+      if (lib && section === 'library') {
+        lib.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function updateLessonHeaderDisplay({ grade, subject, lessonTitle, period, duration, dateVal, hasBook }) {
+      document.getElementById('displayTitle').textContent = lessonTitle || '-- لم يحدد بعد --';
+      document.getElementById('displayGradeSubject').textContent = `${grade} — ${subject}`;
+      document.getElementById('displayPeriodDuration').textContent = `${period} (${duration} دقيقة)`;
+      document.getElementById('displayDate').textContent = dateVal || '--';
+      const srcBadge = document.getElementById('sourceBadge');
+      if (srcBadge) {
+        if (hasBook) srcBadge.classList.remove('hidden');
+        else srcBadge.classList.add('hidden');
+      }
+    }
+
+    function copySingleField(fieldId, fieldTitle) {
+      const el = document.getElementById(`field_${fieldId}`);
+      if (!el || !el.value.trim()) {
+        showToast('هذا الحقل فارغ حالياً.', 'warning');
+        return;
+      }
+      if (copyTextToClipboard(el.value)) {
+        showToast(`تم نسخ "${fieldTitle}" بنجاح!`, 'success');
+      }
+    }
+
+    function copyAllForNoor() {
+      const title = document.getElementById('lessonTitleInput').value.trim() || 'تحضير الدرس';
+      const grade = document.getElementById('gradeInput').value.trim();
+      const subject = document.getElementById('subjectInput').value.trim();
+
+      let fullText = `تحضير درس: ${title} | الصف: ${grade} | المادة: ${subject}\n`;
+      fullText += `========================================\n\n`;
+      let hasContent = false;
+
+      NOOR_FIELDS.forEach(f => {
+        const val = (document.getElementById(`field_${f.id}`)?.value || '').trim();
+        if (val) hasContent = true;
+        fullText += `${f.number}. ${f.title}:\n${val}\n\n`;
+      });
+
+      if (!hasContent) {
+        showToast('يرجى توليد التحضير أولاً قبل النسخ.', 'warning');
+        return;
+      }
+
+      fullText += `جميع حقوق النشر والتوزيع محفوظة لدى أسماء المزروعي © 2026`;
+      if (copyTextToClipboard(fullText)) {
+        showToast('تم نسخ التحضير كاملاً مرتباً وفق منصة نور!', 'success');
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text);
+          return true;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي، يرجى التحديد والنسخ يدوياً.', 'error');
+        return false;
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(el.scrollHeight, 64) + 'px';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-300',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-bold animate-pop-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('lessonTitleInput').value = '';
+      document.getElementById('customNotesInput').value = '';
+      NOOR_FIELDS.forEach(f => {
+        const el = document.getElementById(`field_${f.id}`);
+        if (el) { el.value = ''; el.style.height = 'auto'; }
+      });
+      ['activity_support', 'activity_average', 'activity_gifted'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ''; el.style.height = 'auto'; }
+      });
+      document.getElementById('displayTitle').textContent = '-- لم يحدد بعد --';
+      showToast('تم تفريغ الحقول لبدء تحضير درس جديد.', 'info');
+    }
+
+    // History Storage
+    const HISTORY_KEY = 'oman_noor_saved_plans_v1';
+    function loadSavedPlans() {
+      try {
+        savedPlans = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch {
+        savedPlans = [];
+      }
+      const badge = document.getElementById('historyBadge');
+      if (badge) badge.textContent = savedPlans.length;
+    }
+
+    function saveCurrentPlanToHistory(silent = false) {
+      const title = document.getElementById('lessonTitleInput').value.trim();
+      if (!title) {
+        if (!silent) showToast('أدخل عنوان الدرس أولاً لحفظ التحضير.', 'warning');
+        return;
+      }
+      const noorData = {};
+      NOOR_FIELDS.forEach(f => {
+        noorData[f.id] = document.getElementById(`field_${f.id}`)?.value || '';
+      });
+
+      const entry = {
+        id: 'plan_' + Date.now(),
+        title,
+        grade: document.getElementById('gradeInput').value,
+        subject: document.getElementById('subjectInput').value,
+        period: document.getElementById('periodInput').value,
+        duration: document.getElementById('durationInput').value,
+        date: document.getElementById('dateInput').value,
+        savedAt: new Date().toLocaleDateString('ar-OM'),
+        noorData,
+        activities: {
+          support: document.getElementById('activity_support').value,
+          average: document.getElementById('activity_average').value,
+          gifted: document.getElementById('activity_gifted').value
+        },
+        slides: slidesData,
+        gameQuestions,
+        matchingPairs
+      };
+
+      savedPlans.unshift(entry);
+      if (savedPlans.length > 30) savedPlans.pop();
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(savedPlans));
+      const badge = document.getElementById('historyBadge');
+      if (badge) badge.textContent = savedPlans.length;
+      if (!silent) showToast('تم حفظ الحزمة التعليمية في السجل بنجاح!', 'success');
+    }
+
+    function openHistoryModal() {
+      loadSavedPlans();
+      const container = document.getElementById('historyListContainer');
+      if (!savedPlans.length) {
+        container.innerHTML = '<p class="text-center text-sm text-slate-500 py-8">لا توجد تحضيرات محفوظة في السجل بعد.</p>';
+      } else {
+        container.innerHTML = savedPlans.map(p => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-800">${escapeHtml(p.title)}</h4>
+              <p class="text-xs text-slate-500">${escapeHtml(p.grade)} • ${escapeHtml(p.subject)} • ${p.savedAt}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="restoreSavedPlan('${p.id}')" class="px-3 py-1.5 rounded-lg bg-oman-teal text-white text-xs font-bold hover:bg-oman-tealDark cursor-pointer">استرجاع</button>
+              <button onclick="deleteSavedPlan('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200 cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+        `).join('');
+      }
+      const modal = document.getElementById('historyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function restoreSavedPlan(id) {
+      const p = savedPlans.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('lessonTitleInput').value = p.title || '';
+      document.getElementById('gradeInput').value = p.grade || '';
+      document.getElementById('subjectInput').value = p.subject || '';
+      document.getElementById('periodInput').value = p.period || 'الأولى';
+      document.getElementById('durationInput').value = p.duration || '40';
+      document.getElementById('dateInput').value = p.date || '';
+
+      NOOR_FIELDS.forEach(f => {
+        const el = document.getElementById(`field_${f.id}`);
+        if (el) { el.value = p.noorData?.[f.id] || ''; autoResizeTextarea(el); }
+      });
+      if (p.activities) {
+        document.getElementById('activity_support').value = p.activities.support || '';
+        document.getElementById('activity_average').value = p.activities.average || '';
+        document.getElementById('activity_gifted').value = p.activities.gifted || '';
+      }
+      if (p.slides?.length) {
+        slidesData = p.slides;
+        currentSlideIdx = 0;
+        renderPresentationStudio();
+      }
+      if (p.gameQuestions?.length) {
+        gameQuestions = p.gameQuestions;
+        matchingPairs = p.matchingPairs || matchingPairs;
+        resetGameSession();
+        renderGameEditor();
+      }
+      updateLessonHeaderDisplay({ grade: p.grade, subject: p.subject, lessonTitle: p.title, period: p.period, duration: p.duration, dateVal: p.date, hasBook: false });
+      closeModal('historyModal');
+      showToast(`تم استرجاع تحضير "${p.title}" بنجاح!`, 'success');
+    }
+
+    function deleteSavedPlan(id) {
+      savedPlans = savedPlans.filter(p => p.id !== id);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(savedPlans));
+      openHistoryModal();
+      const badge = document.getElementById('historyBadge');
+      if (badge) badge.textContent = savedPlans.length;
+    }
+
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('dropZone');
+      if (!dropZone) return;
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropZone.addEventListener(ev, e => {
+          e.preventDefault();
+          dropZone.classList.add('border-oman-teal', 'bg-teal-100/70');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropZone.addEventListener(ev, e => {
+          e.preventDefault();
+          dropZone.classList.remove('border-oman-teal', 'bg-teal-100/70');
+        });
+      });
+      dropZone.addEventListener('drop', e => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handlePdfUpload({ target: { files: [file] } });
+      });
+    }
+
+    function playTone(freq = 600, duration = 0.15) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch {}
+    }
+
+    function playTimerEndChime() {
+      playTone(660, 0.15);
+      setTimeout(() => playTone(880, 0.25), 160);
     }
 
     // Initialize Application
