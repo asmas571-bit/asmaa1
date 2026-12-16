@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المرصد الذكي (SmartLab OS) | التحكم السحابي بمختبر الحاسوب</title>
+    <!-- خط تجوال العربي العصري -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة FontAwesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        /* تأثير النبض للأجهزة النشطة */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 4px 12px rgba(14, 165, 233, 0.08); }
+            50% { box-shadow: 0 6px 18px rgba(14, 165, 233, 0.18); }
+        }
+        .device-card-active {
+            animation: pulseGlow 3s infinite;
+        }
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي (Header) بألوان فاتحة ومريحة -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 px-4 py-3 shadow-sm">
+        <div class="container mx-auto max-w-7xl flex flex-wrap justify-between items-center gap-4">
+            <!-- الهوية والشعار -->
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-sky-500 to-indigo-600 p-2.5 rounded-xl shadow-md shadow-sky-500/20">
+                    <i class="fa-solid fa-satellite-dish text-2xl text-white"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl md:text-2xl font-extrabold text-slate-800 tracking-wide">المرصد الذكي</h1>
+                        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            متصل سحابياً (بدون أسلاك)
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">
+                        فكرة وتنفيذ: <span class="text-sky-700 font-bold">الأستاذة أسماء المزروعي</span> • <span class="text-slate-600">مدرسة ريحانة بنت زيد (5-9)</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- معلومات الجلسة ورمز التواجد السحابي -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-slate-50 border border-slate-200 px-3.5 py-1.5 rounded-xl flex items-center gap-2.5" title="رمز الربط التلقائي عبر الشبكة المحلية أو السحابة">
+                    <div class="text-right">
+                        <div class="text-[10px] text-slate-500 font-medium">رمز الغرفة السحابي (PIN)</div>
+                        <div class="text-sm font-mono font-bold text-sky-600 tracking-widest">OM-904</div>
+                    </div>
+                    <button onclick="copyPin()" class="text-slate-400 hover:text-sky-600 p-1.5 rounded-lg hover:bg-slate-200/70 transition" title="نسخ الرمز">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+
+                <button onclick="toggleHowItWorksModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs md:text-sm font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span class="hidden sm:inline">كيف يعمل بدون برمجة؟</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- لوحة القيادة المركزية (أزرار التحكم بنقرة واحدة) -->
+    <section class="bg-gradient-to-b from-sky-50/80 to-white border-b border-slate-200 py-5 px-4">
+        <div class="container mx-auto max-w-7xl">
+            <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                <h2 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-amber-500"></i>
+                    أوامر القيادة الجماعية الفورية (تُطبق على جميع أجهزة المختبر بنقرة واحدة):
+                </h2>
+                <div class="text-xs text-slate-600 flex items-center gap-4 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+                    <span><i class="fa-solid fa-desktop text-emerald-500 ml-1"></i> المتصلة: <strong id="online-count" class="text-slate-900">34</strong>/<strong id="total-count" class="text-slate-900">34</strong></span>
+                    <span class="text-slate-300">|</span>
+                    <span><i class="fa-solid fa-hand text-amber-500 ml-1"></i> طلبات المساعدة: <strong id="hands-count" class="text-amber-600">3</strong></span>
+                </div>
+            </div>
+
+            <!-- شبكة أزرار التحكم السريع -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                
+                <!-- زر 1: انتبهوا للمعلمة (قفل الشاشات) -->
+                <button onclick="executeGlobalCommand('lock')" id="cmd-lock" class="cmd-btn bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 p-3.5 rounded-2xl transition-all flex flex-col items-center justify-center gap-2 text-center group shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 group-hover:bg-white/20 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm">انتبهوا للمعلمة</div>
+                        <div class="text-[11px] opacity-80">تجميد وقفل الشاشات</div>
+                    </div>
+                </button>
+
+                <!-- زر 2: بث شاشة المعلمة -->
+                <button onclick="executeGlobalCommand('broadcast')" id="cmd-broadcast" class="cmd-btn bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 p-3.5 rounded-2xl transition-all flex flex-col items-center justify-center gap-2 text-center group shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 group-hover:bg-white/20 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-tower-broadcast"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm">بث شاشتي للجميع</div>
+                        <div class="text-[11px] opacity-80">عرض الشرح مباشرة</div>
+                    </div>
+                </button>
+
+                <!-- زر 3: إطلاق بيئة بايثون -->
+                <button onclick="executeGlobalCommand('python')" id="cmd-python" class="cmd-btn bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 p-3.5 rounded-2xl transition-all flex flex-col items-center justify-center gap-2 text-center group shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 group-hover:bg-white/20 flex items-center justify-center text-xl">
+                        <i class="fa-brands fa-python"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm">فتح محرر بايثون</div>
+                        <div class="text-[11px] opacity-80">تشغيل التمرين العملي</div>
+                    </div>
+                </button>
+
+                <!-- زر 4: وضع التركيز الذكي -->
+                <button onclick="executeGlobalCommand('focus')" id="cmd-focus" class="cmd-btn bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-white border border-amber-200 p-3.5 rounded-2xl transition-all flex flex-col items-center justify-center gap-2 text-center group shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 group-hover:bg-white/20 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm">وضع التركيز</div>
+                        <div class="text-[11px] opacity-80">حظر المواقع المشتتة</div>
+                    </div>
+                </button>
+
+                <!-- زر 5: تحرير كافة الأجهزة -->
+                <button onclick="executeGlobalCommand('unlock')" id="cmd-unlock" class="cmd-btn bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 p-3.5 rounded-2xl transition-all flex flex-col items-center justify-center gap-2 text-center group shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 group-hover:bg-white/20 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-lock-open"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm">تحرير الأجهزة</div>
+                        <div class="text-[11px] opacity-80">العودة للعمل الحر</div>
+                    </div>
+                </button>
+
+                <!-- زر 6: إغلاق المختبر بنهاية الحصة -->
+                <button onclick="executeGlobalCommand('shutdown')" id="cmd-shutdown" class="cmd-btn bg-slate-100 hover:bg-slate-700 text-slate-700 hover:text-white border border-slate-200 p-3.5 rounded-2xl transition-all flex flex-col items-center justify-center gap-2 text-center group shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-slate-200 group-hover:bg-white/20 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-power-off"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-sm">إنهاء الحصة</div>
+                        <div class="text-[11px] opacity-80">إيقاف تشغيل الأجهزة</div>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- المحتوى الرئيسي: خريطة أجهزة الطالبات التفاعلية -->
+    <main class="container mx-auto max-w-7xl px-4 py-6 flex-1">
+        
+        <!-- شريط التصفية، إضافة جهاز، والرسائل السريعة -->
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- أزرار التصفية -->
+                <div class="flex items-center gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm">
+                    <button onclick="filterDevices('all')" class="filter-btn bg-sky-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition" id="filter-all">الكل (<span id="filter-all-count">34</span>)</button>
+                    <button onclick="filterDevices('hand')" class="filter-btn text-slate-600 hover:bg-slate-100 text-xs font-bold px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5" id="filter-hand">
+                        <i class="fa-solid fa-hand text-amber-500"></i> رافعات الأيدي
+                    </button>
+                    <button onclick="filterDevices('alert')" class="filter-btn text-slate-600 hover:bg-slate-100 text-xs font-bold px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5" id="filter-alert">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> تنبيه تشتت
+                    </button>
+                </div>
+
+                <!-- زر إضافة جهاز جديد -->
+                <button onclick="openAddDeviceModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة جهاز جديد</span>
+                </button>
+            </div>
+
+            <!-- إرسال رسالة سريعة لجميع الشاشات -->
+            <div class="flex items-center gap-2 w-full lg:w-auto">
+                <input type="text" id="broadcast-msg-input" placeholder="اكتبي رسالة تظهر على شاشات الطالبات فوراً..." class="bg-white border border-slate-300 text-slate-800 text-xs rounded-xl px-4 py-2.5 w-full sm:w-72 focus:outline-none focus:border-sky-500 shadow-sm">
+                <button onclick="sendCustomMessage()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition whitespace-nowrap shadow-sm">
+                    <i class="fa-solid fa-paper-plane ml-1"></i> إرسال للكل
+                </button>
+            </div>
+        </div>
+
+        <!-- شبكة شاشات أجهزة الطالبات (قابلة للزيادة والنقصان) -->
+        <div id="devices-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            <!-- يتم توليد بطاقات الأجهزة ديناميكياً عبر JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- تذييل الصفحة (Footer) لتوثيق حقوق الفكرة والتنفيذ -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8">
+        <div class="container mx-auto max-w-7xl flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+            <div class="font-bold text-slate-700">
+                <i class="fa-solid fa-lightbulb text-amber-500 ml-1"></i>
+                فكرة وتنفيذ: الأستاذة أسماء المزروعي — مدرسة ريحانة بنت زيد (5-9)
+            </div>
+            <div>
+                نظام إدارة مختبرات الحاسوب السحابي (SmartLab OS) • سلطنة عُمان
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة إضافة جهاز جديد (Modal) -->
+    <div id="add-device-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeAddDeviceModal()" class="absolute top-4 left-4 text-slate-400 hover:text-slate-700 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-desktop"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">إضافة محطة عمل للمختبر</h3>
+                    <p class="text-xs text-slate-500">سيتم ربط الجهاز تلقائياً برمز الغرفة OM-904</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">تسمية الجهاز أو المستخدم (اختياري)</label>
+                    <input type="text" id="new-student-name" placeholder="مثال: محطة عمل 35 أو اسم المستخدم" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-sky-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رمز الجهاز (اختياري - يُولد تلقائياً)</label>
+                    <input type="text" id="new-pc-code" placeholder="مثال: PC-35" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-800 focus:outline-none focus:border-sky-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button onclick="closeAddDeviceModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition">إلغاء</button>
+                    <button onclick="confirmAddDevice()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow-sm">
+                        <i class="fa-solid fa-plus ml-1"></i> إضافة وتوصيل
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التحكم الفردي بجهاز طالبة محددة (Modal) -->
+    <div id="student-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+            <button onclick="closeStudentModal()" class="absolute top-4 left-4 text-slate-400 hover:text-slate-700 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4 pb-4 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-xl bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-700 font-bold text-lg" id="modal-pc-num">
+                    PC-01
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800" id="modal-student-name">محطة عمل 01</h3>
+                    <p class="text-xs text-slate-500" id="modal-device-status">الحالة: تعمل على محرر بايثون</p>
+                </div>
+            </div>
+
+            <!-- معاينة مكبرة لشاشة الطالبة -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 h-44 flex flex-col justify-between relative overflow-hidden" id="modal-screen-preview">
+                <!-- محتوى المعاينة -->
+            </div>
+
+            <!-- أزرار التحكم الفردي والحذف -->
+            <div class="grid grid-cols-3 gap-2.5 mb-4">
+                <button onclick="toggleSingleLock()" id="modal-lock-btn" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-lock"></i> قفل الجهاز
+                </button>
+                <button onclick="resolveHandRaise()" id="modal-hand-btn" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-check"></i> تلبية المساعدة
+                </button>
+                <button onclick="deleteSelectedDevice()" class="bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-bold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i> حذف الجهاز
+                </button>
+            </div>
+
+            <!-- إرسال توجيه خاص للجهاز -->
+            <div class="flex gap-2">
+                <input type="text" id="single-msg-input" placeholder="أرسلي توجيهاً أو تلميحاً خاصاً لهذا الجهاز..." class="bg-slate-50 border border-slate-300 text-slate-800 text-xs rounded-xl px-3 py-2.5 flex-1 focus:outline-none focus:border-sky-500">
+                <button onclick="sendSingleMessage()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm">
+                    إرسال
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة شرح الفكرة التقنية (كيف يعمل بدون برمجة أو أسلاك؟) -->
+    <div id="tech-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-6 md:p-8 shadow-2xl relative">
+            <button onclick="toggleHowItWorksModal()" class="absolute top-4 left-4 text-slate-400 hover:text-slate-700 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="flex items-center gap-3 mb-5">
+                <div class="bg-sky-600 p-3 rounded-xl text-white shadow-md">
+                    <i class="fa-solid fa-microchip text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-extrabold text-slate-800">كيف يحوّل "المرصد الذكي" المختبر دون أسلاك أو برمجة؟</h3>
+                    <p class="text-xs text-sky-600 font-bold">فكرة وتنفيذ الأستاذة أسماء المزروعي • مدرسة ريحانة بنت زيد (5-9)</p>
+                </div>
+            </div>
+
+            <div class="space-y-3.5 text-sm text-slate-600 leading-relaxed">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-1 flex items-center gap-2">
+                        <span class="bg-sky-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs font-extrabold">1</span>
+                        الاقتران السحابي التلقائي (Cloud Pairing)
+                    </h4>
+                    <p class="text-xs text-slate-600">بدلاً من تمديد كابلات شبكة إضافية أو ضبط عناوين IP يدوياً لكل حاسوب، يعتمد النظام على المتصفح الموجود مسبقاً في الأجهزة وتقنية <strong>WebRTC / WebSockets</strong> لربط الأجهزة بمجرد دخولها إلى رابط المختبر وإدخال الرمز الموحد (OM-904).</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-1 flex items-center gap-2">
+                        <span class="bg-emerald-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs font-extrabold">2</span>
+                        مرونة إدارة الأجهزة (34 جهازاً وأكثر)
+                    </h4>
+                    <p class="text-xs text-slate-600">يمكن للمعلمة إضافة أي جهاز جديد ينضم للحصة أو حذف الأجهزة غير المستخدمة بنقرة زر واحدة، مع التحكم الفوري بجميع الشاشات في أقل من 0.2 ثانية.</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <h4 class="font-bold text-slate-800 mb-1 flex items-center gap-2">
+                        <span class="bg-amber-500 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs font-extrabold">3</span>
+                        تكلفة صفرية وصيانة معدومة
+                    </h4>
+                    <p class="text-xs text-slate-600">يعمل النظام على أي نظام تشغيل (Windows, Linux, iPad, Android) دون الحاجة لتثبيت برامج ثقيلة أو تدخل فني معقد، مما يجعله قابلاً للتطبيق الفوري في مختبرات المدارس.</p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button onclick="toggleHowItWorksModal()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-6 py-2.5 rounded-xl transition shadow-sm">
+                    فهمت الفكرة، عودة للوحة التحكم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار التنفيذ الفوري (Toast) -->
+    <div id="toast" class="fixed bottom-5 left-5 bg-white border border-slate-200 text-slate-800 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center" id="toast-icon">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+            <div class="font-bold text-sm text-slate-800" id="toast-title">تم إرسال الأمر</div>
+            <div class="text-xs text-slate-500" id="toast-desc">تم تطبيق الأمر على جميع أجهزة المختبر بنجاح.</div>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة 34 محطة عمل عامة قابلة لإعادة الاستخدام في أي مختبر أو مؤسسة تعليمية
+        let nextDeviceNum = 35;
+        let devices = Array.from({ length: 34 }, (_, index) => {
+            const id = index + 1;
+            const formattedNum = id < 10 ? '0' + id : id;
+            const pcCode = `PC-${formattedNum}`;
+            const stationLabel = `محطة عمل ${formattedNum}`;
+            
+            let app = 'Python IDLE';
+            let codeSnippet = 'x = int(input("أدخل الرقم: "))\nprint(x * 2)';
+            let handRaised = (id === 4 || id === 12 || id === 27); // 3 محطات تطلب المساعدة
+            let distracted = (id === 9 || id === 22); // محطتان فتحتا موقعاً خارج الدرس
+
+            if (id % 3 === 0 && !distracted) {
+                app = 'Google Drive (السحابة)';
+                codeSnippet = 'مشاركة ملف: مشروع_البرمجة.py\nالصلاحية: محرر (Editor)';
+            }
+            if (distracted) {
+                app = 'متصفح الويب (موقع خارجي)';
+                codeSnippet = '⚠️ تنبيه: محاولة فتح موقع غير مصرح به أثناء الحصة';
+            }
+
+            return {
+                id: id,
+                pcCode: pcCode,
+                studentName: stationLabel,
+                status: 'active', // active, locked, broadcast, focus, offline
+                app: app,
+                codeSnippet: codeSnippet,
+                handRaised: handRaised,
+                distracted: distracted,
+                customMessage: ''
+            };
+        });
+
+        let currentFilter = 'all';
+        let selectedDeviceId = null;
+
+        // تهيئة العرض عند تحميل الصفحة
+        window.onload = function() {
+            renderDevices();
+            updateCounters();
+        };
+
+        // تحديث العدادات العلوية وأزرار التصفية
+        function updateCounters() {
+            const total = devices.length;
+            const online = devices.filter(d => d.status !== 'offline').length;
+            const hands = devices.filter(d => d.handRaised).length;
+            
+            document.getElementById('online-count').innerText = online;
+            document.getElementById('total-count').innerText = total;
+            document.getElementById('hands-count').innerText = hands;
+            document.getElementById('filter-all-count').innerText = total;
+        }
+
+        // رسم بطاقات أجهزة الطالبات
+        function renderDevices() {
+            const grid = document.getElementById('devices-grid');
+            grid.innerHTML = '';
+
+            const filtered = devices.filter(d => {
+                if (currentFilter === 'hand') return d.handRaised;
+                if (currentFilter === 'alert') return d.distracted;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-500">
+                        <i class="fa-solid fa-desktop text-3xl text-slate-300 mb-2"></i>
+                        <p class="font-bold text-sm">لا توجد أجهزة مطابقة للتصفية الحالية</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(device => {
+                // تحديد ألوان وأيقونات البطاقة حسب الحالة (تصميم نهاري فاتح)
+                let borderClass = 'border-slate-200 hover:border-sky-400';
+                let screenBg = 'bg-slate-50';
+                let statusBadge = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>';
+                let screenContent = '';
+
+                if (device.handRaised) {
+                    borderClass = 'border-amber-400 ring-2 ring-amber-400/20';
+                } else if (device.distracted && device.status !== 'focus' && device.status !== 'locked') {
+                    borderClass = 'border-rose-400 ring-2 ring-rose-400/20';
+                }
+
+                // محتوى الشاشة المصغرة لكل جهاز
+                if (device.status === 'locked') {
+                    screenBg = 'bg-rose-50';
+                    statusBadge = '<i class="fa-solid fa-lock text-rose-500 text-xs"></i>';
+                    screenContent = `
+                        <div class="flex flex-col items-center justify-center h-full text-center text-rose-600">
+                            <i class="fa-solid fa-eye text-xl mb-1 animate-bounce"></i>
+                            <div class="text-xs font-bold">الشاشة مقفلة</div>
+                            <div class="text-[10px] text-rose-500">انتبهي لشرح المعلمة</div>
+                        </div>
+                    `;
+                } else if (device.status === 'broadcast') {
+                    screenBg = 'bg-sky-50';
+                    statusBadge = '<i class="fa-solid fa-tower-broadcast text-sky-600 text-xs animate-pulse"></i>';
+                    screenContent = `
+                        <div class="flex flex-col items-center justify-center h-full text-center text-sky-700">
+                            <i class="fa-solid fa-display text-xl mb-1"></i>
+                            <div class="text-xs font-bold">بث مباشر من المعلمة</div>
+                            <div class="text-[10px] text-sky-600">يتم عرض الشرح الآن...</div>
+                        </div>
+                    `;
+                } else if (device.status === 'offline') {
+                    screenBg = 'bg-slate-100';
+                    statusBadge = '<span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>';
+                    screenContent = `
+                        <div class="flex flex-col items-center justify-center h-full text-center text-slate-400">
+                            <i class="fa-solid fa-power-off text-lg mb-1"></i>
+                            <div class="text-xs font-medium">الجهاز مغلق</div>
+                        </div>
+                    `;
+                } else {
+                    // الوضع النشط الطبيعي أو وضع التركيز
+                    screenContent = `
+                        <div class="text-[10px] font-bold ${device.distracted ? 'text-rose-600' : 'text-sky-700'} mb-1 flex justify-between items-center">
+                            <span class="truncate">${device.app}</span>
+                            ${device.status === 'focus' ? '<span class="bg-amber-100 text-amber-800 px-1.5 rounded text-[9px] shrink-0">تركيز</span>' : ''}
+                        </div>
+                        <pre class="text-[10px] font-mono text-slate-600 whitespace-pre-wrap leading-tight overflow-hidden">${device.codeSnippet}</pre>
+                    `;
+                }
+
+                // رسالة مخصصة إن وجدت
+                const msgBanner = device.customMessage ? `
+                    <div class="absolute bottom-1 left-1 right-1 bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded truncate shadow-sm">
+                        <i class="fa-solid fa-comment-dots ml-1"></i> ${device.customMessage}
+                    </div>
+                ` : '';
+
+                // شارة رفع اليد
+                const handBadge = device.handRaised ? `
+                    <span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full animate-bounce flex items-center gap-1">
+                        <i class="fa-solid fa-hand text-amber-600"></i> مساعدة
+                    </span>
+                ` : '';
+
+                const cardHTML = `
+                    <div onclick="openStudentModal(${device.id})" class="bg-white border ${borderClass} rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1 shadow-sm hover:shadow-md flex flex-col justify-between group relative">
+                        <!-- رأس البطاقة مع زر حذف سريع -->
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-1.5">
+                                ${statusBadge}
+                                <span class="font-mono text-xs font-bold text-slate-700">${device.pcCode}</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                ${handBadge}
+                                <button onclick="deleteDeviceDirect(event, ${device.id})" class="text-slate-300 hover:text-rose-500 p-1 rounded-md hover:bg-rose-50 transition opacity-0 group-hover:opacity-100" title="حذف الجهاز">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- شاشة الحاسوب المصغرة -->
+                        <div class="${screenBg} border border-slate-200/80 rounded-xl h-26 p-2.5 relative overflow-hidden mb-2.5 transition">
+                            ${screenContent}
+                            ${msgBanner}
+                        </div>
+
+                        <!-- اسم الطالبة -->
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-700 truncate">${device.studentName}</span>
+                            <i class="fa-solid fa-sliders text-[11px] text-slate-400 group-hover:text-sky-600 transition"></i>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += cardHTML;
+            });
+        }
+
+        // ==========================================
+        // دوال إضافة وحذف الأجهزة بمرونة
+        // ==========================================
+        function openAddDeviceModal() {
+            document.getElementById('new-student-name').value = '';
+            document.getElementById('new-pc-code').value = `PC-${nextDeviceNum < 10 ? '0' + nextDeviceNum : nextDeviceNum}`;
+            document.getElementById('add-device-modal').classList.remove('hidden');
+            document.getElementById('new-student-name').focus();
+        }
+
+        function closeAddDeviceModal() {
+            document.getElementById('add-device-modal').classList.add('hidden');
+        }
+
+        function confirmAddDevice() {
+            const nameInput = document.getElementById('new-student-name').value.trim();
+            const codeInput = document.getElementById('new-pc-code').value.trim();
+            
+            const formattedNum = nextDeviceNum < 10 ? '0' + nextDeviceNum : nextDeviceNum;
+            const studentName = nameInput || `محطة عمل ${formattedNum}`;
+            const pcCode = codeInput || `PC-${formattedNum}`;
+
+            const newDevice = {
+                id: Date.now(),
+                pcCode: pcCode,
+                studentName: studentName,
+                status: 'active',
+                app: 'Python IDLE (متصل حديثاً)',
+                codeSnippet: '# تم الاقتران السحابي بنجاح\nprint("مرحباً بك في المختبر الذكي")',
+                handRaised: false,
+                distracted: false,
+                customMessage: ''
+            };
+
+            devices.push(newDevice);
+            nextDeviceNum++;
+            
+            closeAddDeviceModal();
+            renderDevices();
+            updateCounters();
+            showToast('تمت إضافة الجهاز', `تم ربط (${pcCode} - ${studentName}) بالمختبر بنجاح.`, 'fa-plus');
+        }
+        // التحكم الفردي بالجهاز
+        function openStudentModal(id) {
+            selectedDeviceId = id;
+            const device = devices.find(d => d.id === id);
+            if (!device) return;
+
+            document.getElementById('modal-pc-num').innerText = device.pcCode;
+            document.getElementById('modal-student-name').innerText = device.studentName;
+            document.getElementById('modal-device-status').innerText = `التطبيق النشط: ${device.app}`;
+            
+            const preview = document.getElementById('modal-screen-preview');
+            preview.innerHTML = `
+                <div class="flex justify-between items-center text-xs text-sky-700 font-bold border-b border-slate-200 pb-2">
+                    <span><i class="fa-solid fa-desktop ml-1"></i> بث حي لشاشة الجهاز</span>
+                    <span class="font-mono text-[10px] text-slate-400">WebRTC Stream • HD</span>
+                </div>
+                <pre class="font-mono text-xs text-slate-700 my-auto overflow-auto">${device.codeSnippet}</pre>
+                <div class="text-[10px] text-emerald-600 font-bold text-left">حالة الاتصال السحابي: ممتاز (1ms)</div>
+            `;
+
+            const lockBtn = document.getElementById('modal-lock-btn');
+            lockBtn.innerHTML = device.status === 'locked' 
+                ? '<i class="fa-solid fa-lock-open"></i> فتح القفل' 
+                : '<i class="fa-solid fa-lock"></i> قفل الجهاز';
+
+            document.getElementById('student-modal').classList.remove('hidden');
+        }
+
+        function closeStudentModal() {
+            document.getElementById('student-modal').classList.add('hidden');
+            selectedDeviceId = null;
+        }
+
+        function toggleSingleLock() {
+            const device = devices.find(d => d.id === selectedDeviceId);
+            if (!device) return;
+            device.status = device.status === 'locked' ? 'active' : 'locked';
+            renderDevices();
+            openStudentModal(selectedDeviceId);
+            showToast('تم تحديث حالة الجهاز', `تم ${device.status === 'locked' ? 'قفل' : 'فتح'} جهاز (${device.studentName}).`, 'fa-desktop');
+        }
+
+        function resolveHandRaise() {
+            const device = devices.find(d => d.id === selectedDeviceId);
+            if (!device) return;
+            device.handRaised = false;
+            renderDevices();
+            updateCounters();
+            closeStudentModal();
+            showToast('تمت المساعدة', `تم إغلاق طلب المساعدة لـ (${device.studentName}).`, 'fa-hand');
+        }
+
+        function sendSingleMessage() {
+            const input = document.getElementById('single-msg-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const device = devices.find(d => d.id === selectedDeviceId);
+            if (device) {
+                device.customMessage = text;
+                input.value = '';
+                renderDevices();
+                showToast('رسالة خاصة', `أُرسلت الرسالة إلى شاشة (${device.studentName}).`, 'fa-comment-dots');
+            }
+        }
+
+        // ==========================================
+        // تنفيذ الأوامر الجماعية بنقرة زر واحدة
+        // ==========================================
+        function executeGlobalCommand(command) {
+            devices.forEach(d => {
+                if (command === 'lock') {
+                    d.status = 'locked';
+                } else if (command === 'broadcast') {
+                    d.status = 'broadcast';
+                } else if (command === 'python') {
+                    d.status = 'active';
+                    d.app = 'Python IDLE (تمرين جديد)';
+                    d.codeSnippet = '# تمرين الصف التاسع\nfor i in range(5):\n    print("أهلاً بالبرمجة")';
+                    d.distracted = false;
+                } else if (command === 'focus') {
+                    d.status = 'focus';
+                    if (d.distracted) {
+                        d.distracted = false;
+                        d.app = 'Python IDLE (تم الحظر التلقائي)';
+                        d.codeSnippet = '# تم إغلاق الموقع المشتت تلقائياً\n# العودة لبيئة الدرس';
+                    }
+                } else if (command === 'unlock') {
+                    d.status = 'active';
+                    d.customMessage = '';
+                } else if (command === 'shutdown') {
+                    d.status = 'offline';
+                    d.handRaised = false;
+                }
+            });
+
+            renderDevices();
+            updateCounters();
+
+            const toastMessages = {
+                'lock': ['تم تجميد الشاشات', `جميع شاشات الطالبات (${devices.length}) مقفلة الآن للاستماع لشرحكِ.`, 'fa-lock'],
+                'broadcast': ['بدأ البث المباشر', 'شاشتكِ معروضة الآن بوضوح على جميع أجهزة المختبر.', 'fa-tower-broadcast'],
+                'python': ['تم إطلاق بيئة بايثون', 'فُتح محرر البرمجة بالتمرين المطلوب على كافة الأجهزة.', 'fa-python'],
+                'focus': ['تم تفعيل وضع التركيز', 'تم حظر المواقع الخارجية وتوجيه جميع الطالبات للدرس.', 'fa-shield-halved'],
+                'unlock': ['تم تحرير الأجهزة', 'يمكن للطالبات الآن متابعة التطبيق العملي بحرية.', 'fa-lock-open'],
+                'shutdown': ['تم إغلاق المختبر', 'تم إرسال أمر إيقاف التشغيل الآمن لكافة الأجهزة.', 'fa-power-off']
+            };
+
+            const info = toastMessages[command];
+            showToast(info[0], info[1], info[2]);
+        }
+
+        // تصفية العرض
+        function filterDevices(filterType) {
+            currentFilter = filterType;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-600', 'text-white');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`filter-${filterType}`);
+            activeBtn.classList.remove('text-slate-600');
+            activeBtn.classList.add('bg-sky-600', 'text-white');
+            renderDevices();
+        }
+
+        // إرسال رسالة جماعية لكافة الشاشات
+        function sendCustomMessage() {
+            const input = document.getElementById('broadcast-msg-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            devices.forEach(d => {
+                if (d.status !== 'offline') {
+                    d.customMessage = text;
+                }
+            });
+            input.value = '';
+            renderDevices();
+            showToast('تم تعميم الرسالة', `ظهرت رسالتكِ "${text}" على جميع الشاشات.`, 'fa-paper-plane');
+        }
+
+        // التحكم الفردي بجهاز طالبة
+        function openStudentModal(id) {
+            selectedDeviceId = id;
+            const device = devices.find(d => d.id === id);
+            if (!device) return;
+
+            document.getElementById('modal-pc-num').innerText = device.pcCode;
+            document.getElementById('modal-student-name').innerText = `الطالبة: ${device.studentName}`;
+            document.getElementById('modal-device-status').innerText = `التطبيق النشط: ${device.app}`;
+            
+            const preview = document.getElementById('modal-screen-preview');
+            preview.innerHTML = `
+                <div class="flex justify-between items-center text-xs text-sky-700 font-bold border-b border-slate-200 pb-2">
+                    <span><i class="fa-solid fa-desktop ml-1"></i> بث حي لشاشة الطالبة</span>
+                    <span class="font-mono text-[10px] text-slate-400">WebRTC Stream • HD</span>
+                </div>
+                <pre class="font-mono text-xs text-slate-700 my-auto overflow-auto">${device.codeSnippet}</pre>
+                <div class="text-[10px] text-emerald-600 font-bold text-left">حالة الاتصال السحابي: ممتاز (1ms)</div>
+            `;
+
+            const lockBtn = document.getElementById('modal-lock-btn');
+            lockBtn.innerHTML = device.status === 'locked' 
+                ? '<i class="fa-solid fa-lock-open"></i> فتح القفل' 
+                : '<i class="fa-solid fa-lock"></i> قفل الجهاز';
+
+            document.getElementById('student-modal').classList.remove('hidden');
+        }
+
+        function closeStudentModal() {
+            document.getElementById('student-modal').classList.add('hidden');
+            selectedDeviceId = null;
+        }
+
+        function toggleSingleLock() {
+            const device = devices.find(d => d.id === selectedDeviceId);
+            if (!device) return;
+            device.status = device.status === 'locked' ? 'active' : 'locked';
+            renderDevices();
+            openStudentModal(selectedDeviceId);
+            showToast('تم تحديث حالة الجهاز', `تم ${device.status === 'locked' ? 'قفل' : 'فتح'} جهاز الطالبة ${device.studentName}.`, 'fa-desktop');
+        }
+
+        function resolveHandRaise() {
+            const device = devices.find(d => d.id === selectedDeviceId);
+            if (!device) return;
+            device.handRaised = false;
+            renderDevices();
+            updateCounters();
+            closeStudentModal();
+            showToast('تمت المساعدة', `تم إغلاق طلب المساعدة للطالبة ${device.studentName}.`, 'fa-hand');
+        }
+
+        function sendSingleMessage() {
+            const input = document.getElementById('single-msg-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const device = devices.find(d => d.id === selectedDeviceId);
+            if (device) {
+                device.customMessage = text;
+                input.value = '';
+                renderDevices();
+                showToast('رسالة خاصة', `أُرسلت الرسالة إلى شاشة ${device.studentName}.`, 'fa-comment-dots');
+            }
+        }
+
+        // نسخ رمز الغرفة السحابي
+        function copyPin() {
+            const tempInput = document.createElement('input');
+            tempInput.value = 'OM-904';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('تم نسخ الرمز', 'رمز الغرفة السحابي (OM-904) جاهز للمشاركة.', 'fa-copy');
+        }
+
+        // نافذة شرح الفكرة التقنية
+        function toggleHowItWorksModal() {
+            const modal = document.getElementById('tech-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // دالة الإشعارات
+        function showToast(title, desc, iconClass) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-desc').innerText = desc;
+            document.getElementById('toast-icon').innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
